@@ -18,7 +18,7 @@ window.Runner = (function () {
     list.forEach(([t, ok]) => { const k = stat + ":" + String(t).replace(/^m:/, ""), x = s.types[k] || { n: 0, ok: 0, last: [] }; x.n++; x.ok += ok ? 1 : 0; x.last = x.last.concat(ok ? 1 : 0).slice(-8); s.types[k] = x; });
     Store.set("stats", s);
   }
-  const typeName = (stat, t) => ({ num: Gen.NUM[t], prob: Gen.PROB[t], seq: Gen.SEQ[t], trade: Gen.OPS[String(t).replace("m:", "")] || (/^(m:|gap$)/.test(t) ? "Missing number" : "") }[stat] || t);
+  const typeName = (stat, t) => ({ num: Gen.NUM[t], prob: Gen.PROB[t], seq: Gen.SEQ[t], trade: Gen.OPS[String(t).replace("m:", "")] || (/^(m:|gap$)/.test(t) ? "Missing number" : ""), deep: window.Deep && Deep.NAME[t] }[stat] || t);
 
   /* ---------- starting, leaving, coming back ---------- */
   function park() { if (R.run) { const P = part(); if (P) calm(P); R.last = keyOf(R.run); delete R.run.sure; R.parked[R.last] = R.run; } stopLive(); R.run = null; keep(); }

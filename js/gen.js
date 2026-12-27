@@ -32,7 +32,7 @@
       }
       return out;
     };
-    return { int, pick, shuffle, weighted, rng };
+    return { sample: (l, n) => shuffle(l).slice(0, n), int, pick, shuffle, weighted, rng };
   }
   const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
   const clean = x => Math.round(x * 1e9) / 1e9;
