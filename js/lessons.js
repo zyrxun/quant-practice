@@ -31,7 +31,7 @@ window.LESSONS = [
     steps: [
       ["Spot the words", "“At least one”, “one or more” and “any” all mean the same thing."],
       ["Flip the question", "Working out one, two, three and so on takes ages. The only other thing that can happen is none at all, and that's one easy sum."],
-      ["Multiply the misses", "Find the chance of missing once. Multiply it by itself for each try."],
+      ["Multiply the misses", "Find the chance of missing once. Multiply it by itself for each try. That works when one try doesn't affect the next, like dice or coins.\nWith cards the chance changes as they're dealt. No ace in two cards is 48/52 × 47/51."],
       ["Take it from 1", "1 − the chance of none."]],
     eg: { q: "You roll four dice. What is the chance of at least one 6?", work: ["Miss once: 5/6.", "Miss four times: 5/6 × 5/6 × 5/6 × 5/6 = 625/1296, about 0.48.", "At least one 6: 1 − 0.48 = 0.52. Exactly, it's 671/1296."], a: "671/1296, about 52%" },
     rule: ["Chance of at least one = 1 − (chance of a miss) to the power of the number of tries."],
@@ -388,7 +388,13 @@ window.FORMULAS = [
     ["Arrange", "n!, divided by the repeats", "Putting things in order", "Letters of LEVEL: 5! ÷ (2! × 2!) = 30"],
     ["Highest of several", "(all are k or less) − (all are k − 1 or less)", "The highest is exactly k", "Two dice, highest is 4: 16/36 − 9/36 = 7/36"],
     ["Fair gambler's ruin", "what you have ÷ the target", "Even bets until you hit the target or 0", "$3 aiming for $10: 3/10"],
-    ["Unfair gambler's ruin", "(1 − r^start) ÷ (1 − r^target), where r = lose ÷ win", "The same, but the bet isn't even", "Win 60%, $1 aiming for $2: r = 2/3, so (1/3) ÷ (5/9) = 3/5"]]],
+    ["Unfair gambler's ruin", "(1 − r^start) ÷ (1 − r^target), where r = lose ÷ win", "The same, but the bet isn't even", "Win 60%, $1 aiming for $2: r = 2/3, so (1/3) ÷ (5/9) = 3/5"],
+    ["Variance of a sum", "Var X + Var Y + 2 × covariance", "Two things added together. Use − for a difference", "SDs 3 and 4, not linked: 9 + 16 = 25, so SD 5"],
+    ["Covariance", "correlation × SD × SD", "You know how closely two things move together", "0.5 × 3 × 4 = 6"],
+    ["Bell curve", "68%, 95% and 99.7% within 1, 2 and 3 SDs", "Many small things added up", "400 flips: average 200, SD 10, so 180 to 220 about 95% of the time"],
+    ["Best bet size", "edge ÷ odds", "How much of your money to bet", "60% at even money: 0.2 ÷ 1 = 20%"],
+    ["Length of a fair walk", "distance to one wall × distance to the other", "How many even bets until you stop", "From 4, between 0 and 10: 4 × 6 = 24"],
+    ["Put-call parity", "call − put = share price − strike", "One option's price gives you the other. No interest or dividends", "Share 60, strike 70, call 15: put = 25"]]],
   ["Percentages and business", "aptitude", [
     ["Percentage change", "(new − old) ÷ old", "“By what percentage did it grow?”", "80 to 92: 12 ÷ 80 = 15%"],
     ["Before the change", "after ÷ (1 + rate)", "You know the number after a rise or fall", "460 after +15%: 460 ÷ 1.15 = 400"],

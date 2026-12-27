@@ -11,9 +11,10 @@ window.Side = (function () {
   /* Claude's own pages can't use the camera, so the video interview is only offered elsewhere */
   const video = () => !window.claude;
   /* [page, its name here, its short name in the rail and the bottom bar, 1 = not in the bottom bar] */
-  const LOTS = [["", [["home", "Home", "Home"], ["daily", "Daily practice", "Daily"], ["road", "Your roadmap", "Roadmap"], ["tower", "Your tower", "Tower", 1]]],
-    ["Practise", [...(MATQ.length ? [["mat", "MAT question bank", "MAT"]] : []), ["practice", "Practice by topic", "Topics"], ["tests", "Tests", "Tests"], ["superday", "Superday", "Superday", 1], ["firms", "Tests by firm", "Firms", 1], ...(video() ? [["video", "Video interview", "Video", 1]] : []), ["review", "Review mistakes", "Review", 1]]],
-    ["Get ready", [["learn", "Learn", "Learn", 1], ["library", "Library", "Library", 1], ["apply", "Applications", "Apply", 1], ["prep", "Test planner", "Planner", 1], ["results", "Results", "Results", 1]]]], MAIN = LOTS.flatMap(l => l[1]);
+  const LOTS = [["", [["home", "Home", "Home"], ["road", "Your roadmap", "Roadmap"], ["daily", "Daily practice", "Daily"], ["games", "Games", "Games"]]],
+    ["Practise", [...(MATQ.length ? [["mat", "MAT question bank", "MAT"]] : []), ["practice", "Practice by topic", "Topics", MATQ.length ? 1 : 0], ["review", "Review mistakes", "Review", 1], ["learn", "Lessons", "Lessons", 1]]],
+    ["Interviews", [["firms", "Tests by firm", "Firms", 1], ["tests", "All timed tests", "Tests", 1], ["superday", "Superday", "Superday", 1], ...(video() ? [["video", "Video interview", "Video", 1]] : []), ["prep", "Plan for a test date", "Planner", 1], ["apply", "Applications", "Apply", 1]]],
+    ["You", [["results", "Results", "Results", 1], ["tower", "Your tower", "Tower", 1], ["library", "Books and links", "Library", 1]]]], MAIN = LOTS.flatMap(l => l[1]);
   let kept = { slim: false, open: [] }, auto = "", route = "home", out = false, spots = [];
   try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) kept = { slim: !!x.slim, open: Array.isArray(x.open) ? x.open : [] }; } catch (e) { /* first visit, or a private window */ }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private window */ } };

@@ -44,12 +44,12 @@ window.Prep = (function () {
     const own = S.f && OFFICIAL.find(o => o.name.replace("JP Morgan", "JPMorgan") === S.f.name);
     /* first pass: the lesson, then an easy set */
     each((x, n, k) => {
-      x.learn.forEach((l, i) => add((n === 0 ? 1 : n === 1 ? 2 + (i ? 1 : 0) : 4) + (read(l) ? 1 : 0), learn(l), k));
+      x.learn.filter(Learn.lesson).forEach((l, i) => add((n === 0 ? 1 : n === 1 ? 2 + (i ? 1 : 0) : 4) + (read(l) ? 1 : 0), learn(l), k));
       add(n === 2 ? 2 : 1, x.sets[0], k);
     });
     if (own) add(1, { t: `${S.f.name}'s own practice`, m: 20, key: "self:own", more: `${own.what}, on its own site`, link: own.links[0][1], ic: "firms" });
     /* second pass, a while later */
-    each((x, n, k) => { (x.eg || []).forEach((e, i) => add((i === 0 ? (n === 0 ? 1 : 2) : i < 3 ? 2 : 3) + (read("x-" + e) ? 1 : 0), eg(e), k)); add(n === 0 ? 2 : n === 1 ? 2 : 3, x.sets[1], k); });
+    each((x, n, k) => { (x.eg || []).filter(Learn.example).forEach((e, i) => add((i === 0 ? (n === 0 ? 1 : 2) : i < 3 ? 2 : 3) + (read("x-" + e) ? 1 : 0), eg(e), k)); add(n === 0 ? 2 : n === 1 ? 2 : 3, x.sets[1], k); });
     S.games.forEach(id => add(1, B.run(id, `Game: ${testName(id)}`, 6, "Play it twice")));
     /* with the clock on */
     const video = (t, more) => { const p = VIDEO.presets.find(x => x.id === S.video) || VIDEO.presets.find(x => x.id === "other"); return { act: "hire", v: p.id, key: "video:" + p.id, t, m: Math.round(p.n * (p.prep + p.secs) / 60) + 6, more: more || `${p.n} questions, recorded, with the real countdown`, ic: "video" }; };

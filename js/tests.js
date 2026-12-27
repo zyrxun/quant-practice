@@ -276,7 +276,7 @@ window.TESTS = (function () {
   add("pytest", "analytics", "Python and R for data", "Data analyst and data science tests", ["10 questions", "12 minutes", "Read pandas, Python and R code and say what it does"],
     [set("Reading code", 10, r => Make.draw(r, DATA.code, 10), { secs: mins(12), stat: "py" })],
     { firms: ["Data analyst", "EY"], tip: "Ask two things of every line: what happens to missing values, and how many rows come out?", src: ["autoda", "sqlquest"], unsure: ["pandas can't run inside this app, so these are read-the-code questions. The Python problems page runs real Python."] });
-  add("statstest", "analytics", "Statistics and A/B tests", "Data analyst interviews", ["15 questions", "18 minutes", "Averages, tests, samples and metrics"],
+  add("statstest", "analytics", "Statistics", "Data analyst interviews", ["15 questions", "18 minutes", "Averages, tests, samples and metrics"],
     [set("Statistics", 15, (r, w) => Gen.kit(r).shuffle(Make.draw(r, DATA.stats, 10, w).concat(Make.st(r, 5))), { secs: mins(18), stat: "stats", calc: true })],
     { firms: ["Data analyst"], tip: "Practise saying what a p-value means in plain words. It comes up a lot.", src: ["autoda", "sqlquest", "wsoJpm"], unsure: ["The timing is my choice. In interviews these are usually asked out loud."] });
   add("dashtest", "analytics", "Charts and dashboards", "Business analyst tests and interviews", ["3 dashboards", "12 questions", "15 minutes"],

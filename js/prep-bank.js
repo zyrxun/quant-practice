@@ -65,7 +65,7 @@ window.PREP = (function () {
   /* what he can plan for without naming a firm */
   const KINDS = [
     { id: "numerical", name: "Numerical test", ic: "num", k: "banking", tests: ["shlnum"] }, { id: "verbal", name: "Verbal test", ic: "learn", k: "aptitude", tests: ["shlverbal"] }, { id: "logical", name: "Logical test", ic: "aptitude", k: "analytics", tests: ["maclogic", "oddone"] },
-    { id: "watson", name: "Watson Glaser", ic: "banking", k: "pe", tests: ["watson"] }, { id: "shl", name: "SHL general ability", ic: "tests", k: "drills", tests: ["shlg"] }, { id: "sjt", name: "Work scenarios", ic: "sjt", k: "consulting", tests: ["scenarios"] },
+    { id: "watson", name: "Watson Glaser", ic: "banking", k: "pe", tests: ["watson"] }, { id: "sjt", name: "Work scenarios", ic: "sjt", k: "consulting", tests: ["scenarios"] },
     { id: "sums", name: "Mental maths test", ic: "maths", k: "drills", tests: ["eighty"] }, { id: "coding", name: "Coding test", ic: "code", k: "pe", tests: ["tradecode"] }, { id: "data", name: "SQL and data test", ic: "analytics", k: "analytics", tests: ["sqltest", "exceltest", "statstest"] },
     { id: "video", name: "Video interview", ic: "video", k: "aptitude", video: "other" }, { id: "case-interview", name: "Case interview", ic: "consulting", k: "consulting", live: "Consulting" }, { id: "bank-interview", name: "Banking interview", ic: "banking", k: "banking", live: "Investment banking" }
   ];

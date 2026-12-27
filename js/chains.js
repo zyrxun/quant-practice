@@ -25,7 +25,7 @@ window.CHAINS = [
     ["You turn over cards from a shuffled 52-card deck, one at a time. How many of the top 10 are aces on average? Two decimals.", 10 / 13, "Each card is an ace with chance 1/13, so 10/13, about 0.77.", "Add up the chance for each place.", 0.004],
     ["You turn over cards from a shuffled 52-card deck until the first ace. How many cards do you turn on average, counting the ace?", 10.6, "4 aces split the other 48 cards into 5 gaps of 9.6 on average. Then add the ace: 10.6.", "The aces cut the other cards into equal gaps."],
     ["From a shuffled 52-card deck, I look at the second card and tell you it's red. What's the chance that the first card is red?", 25 / 51, "25 red cards are left among the other 51. The order doesn't matter.", "Does it matter which one you look at first?"],
-    ["A deck has 2 red and 2 black cards, shuffled. Turn them one at a time: red pays you $1, black costs you $1. You can stop whenever you like. What's the game worth?", 2 / 3, "Work back from the end. The game is worth 2/3 if you stop once you're ahead, and otherwise play on, since a full deck always gets you back to 0.", "You can never lose if you play to the end."]] },
+    ["A deck has 2 red and 2 black cards, shuffled. Turn them one at a time: red pays you $1, black costs you $1. You can stop whenever you like. What's the game worth?", 2 / 3, "Red first (½): stop with $1. Black first (½): you're at −$1, and with 2 red and 1 black left, playing on is worth 4/3, so you end with 1/3 on average. ½ × 1 + ½ × 1/3 = 2/3.", "You can never lose if you play to the end."]] },
   { id: "ruin", t: "Three dollars to ten", on: "Random walks", qs: [
     ["You have $3 and bet $1 at a time on a fair coin, until you reach $10 or $0. What's the chance you reach $10?", 0.3, "In a fair game it's what you have ÷ the target.", "Your average money never changes."],
     ["You have $3 and bet $1 at a time on a fair coin until you hit $10 or $0. How many bets does it take on average?", 21, "Distance down × distance up: 3 × 7 = 21.", "There's a one-line rule with the two distances."],
@@ -85,7 +85,7 @@ window.CHAINS = [
 window.Chains = (function () {
   "use strict";
   const get = id => CHAINS.find(c => c.id === id), seenAt = c => Seen.key("chain:" + c.id);
-  const make = c => ({ title: c.t, intro: `${c.t}. Four questions on one idea, and each one builds on the last. Say your reasoning out loud before you type.`, qs: c.qs.map(([q, val, why, hint, tol]) => Object.assign({ k: "type", type: c.t, q, val, ans: String(Math.round(val * 10000) / 10000).replace("-", "−"), why, hint, stat: "chain", pace: 90, fx: seenAt(c) }, tol ? { tol } : Number.isInteger(val) ? { exact: true } : {})) });
+  const make = c => ({ title: c.t, intro: `${c.t}${/[?!]$/.test(c.t) ? "" : "."} Four questions on one idea, and each one builds on the last. Say your reasoning out loud before you type.`, qs: c.qs.map(([q, val, why, hint, tol]) => Object.assign({ k: "type", type: c.t, q, val, ans: String(Math.round(val * 10000) / 10000).replace("-", "−"), why, hint, stat: "chain", pace: 90, fx: seenAt(c) }, tol ? { tol } : Number.isInteger(val) ? { exact: true } : {})) });
   /* the one he hasn't had for longest, and never the same one twice in a run */
   const pick = (rng, o) => { o = o || {}; if (o.chain && get(o.chain)) return make(get(o.chain)); const used = o.used || (o.used = []), l = Sets.fresh(rng, CHAINS.filter(c => !used.includes(c.id)), c => "chain:" + c.id); used.push(l[0].id); return make(l[0]); };
   return { get, make, pick };

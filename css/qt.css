@@ -54,3 +54,18 @@ details.card > summary { cursor: pointer; } .roadset { display: grid; gap: 12px;
 /* moving progress between copies */
 .movebox { width: 100%; box-sizing: border-box; font: 500 16px/1.4 var(--mono); resize: vertical; word-break: break-all; }
 .movein { display: block; font-weight: 700; margin-top: 12px; }
+
+/* roadmap as a path, one topic, and games */
+.pathtop { display: grid; gap: 12px; } .pathtop .top { align-items: baseline; } .pct { font-size: 28px; font-weight: 900; line-height: 1; }
+.pathbar { display: flex; gap: 8px; } .pathbar span { display: flex; gap: 3px; flex: 1 1 0; } .pathbar span:nth-child(2) { flex-grow: 1.2; } .pathbar i { flex: 1; height: 14px; border-radius: 6px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; } .pathbar b { display: block; height: 100%; background: var(--go); }
+.nextup { display: grid; gap: 8px; border-color: var(--go); } .nextup .mode { display: flex; gap: 6px; align-items: center; }
+.stagep { margin-top: 26px; } .stagep > .top { margin-bottom: 10px; align-items: end; } .stagep > .top p { color: var(--soft); font-size: 15px; } .stagep > .top em { font-style: normal; font-weight: 800; color: var(--soft); white-space: nowrap; }
+.pathlist { display: grid; gap: 8px; } .pathlist a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; min-height: 60px; background: var(--card); border: 2px solid var(--rim); border-radius: var(--r2); color: inherit; text-decoration: none; }
+.pathlist b, .pathlist small { display: block; } .pathlist small { color: var(--soft); font-size: 14px; font-weight: 600; } .pathlist .meter { display: block; margin-top: 6px; } .pathlist .meter b { height: 100%; } .pathlist .now a { border-color: var(--go); } .pathlist em { font-style: normal; font-weight: 800; font-size: 14px; background: var(--go); color: var(--go-ink); border-radius: 99px; padding: 2px 12px; }
+.dotn { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: var(--sunk); color: var(--soft); flex: none; } .pathlist .ready .dotn, .stepsu .did .dotn { background: var(--ok-bg); color: var(--ok); } .pathlist .now .dotn { background: var(--go); color: var(--go-ink); }
+.stepsu { display: grid; gap: 12px; } .stepsu > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; } .stepsu > li > div { display: grid; gap: 10px; } .stepsu .prog { margin: 0; }
+.stepsu .btn, .stepsu button { white-space: normal; text-align: left; } .links li button { margin-top: 6px; }
+.glist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; } .gcard { display: grid; gap: 10px; align-content: start; } .gcard .top { gap: 14px; align-items: start; flex-wrap: nowrap; } .gcard .top p { color: var(--soft); font-size: 15px; } .gcard .top button { flex: none; min-height: 48px; }
+.gstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .gstats div { background: var(--sunk); border-radius: var(--r2); padding: 8px 10px; } .gstats dt { color: var(--soft); font-size: 13px; font-weight: 700; } .gstats dd { font-weight: 900; font-size: 18px; } .gtrend { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .gtrend .good { color: var(--ok); }
+.morelinks { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 14px; } .morelinks a { padding: 8px 0; font-weight: 700; }
+[data-menu=bar] #dock { grid-template-columns: repeat(5, 1fr); }

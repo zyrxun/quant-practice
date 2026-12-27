@@ -18,7 +18,7 @@ window.Runner = (function () {
     list.forEach(([t, ok]) => { const k = stat + ":" + String(t).replace(/^m:/, ""), x = s.types[k] || { n: 0, ok: 0, last: [] }; x.n++; x.ok += ok ? 1 : 0; x.last = x.last.concat(ok ? 1 : 0).slice(-8); s.types[k] = x; });
     Store.set("stats", s);
   }
-  const typeName = (stat, t) => ({ num: Gen.NUM[t], prob: Gen.PROB[t], seq: Gen.SEQ[t], trade: Gen.OPS[String(t).replace("m:", "")] || (/^m:/.test(t) ? "Missing number" : "") }[stat] || t);
+  const typeName = (stat, t) => ({ num: Gen.NUM[t], prob: Gen.PROB[t], seq: Gen.SEQ[t], trade: Gen.OPS[String(t).replace("m:", "")] || (/^(m:|gap$)/.test(t) ? "Missing number" : "") }[stat] || t);
 
   /* ---------- starting, leaving, coming back ---------- */
   function park() { if (R.run) { const P = part(); if (P) calm(P); R.last = keyOf(R.run); delete R.run.sure; R.parked[R.last] = R.run; } stopLive(); R.run = null; keep(); }
@@ -34,7 +34,9 @@ window.Runner = (function () {
   }
   const resume = key => { const r = R.parked[key]; if (!r) return R.go("home"); park(); delete R.parked[key]; R.run = r; R.go("session"); };
   const discard = key => { delete R.parked[key]; keep(); R.show(); };
-  const leave = () => { const t = R.run.test, d = R.run.mode === "daily"; park(); R.go(d ? "daily" : homeOf(t)); };
+  const away = r => (r.mode === "daily" ? "daily" : r.opt.unit ? "u-" + r.opt.unit : r.test === "baseline" ? "road" : Scores.of(r.test) ? "games" : homeOf(r.test)), oneGo = r => r.parts.length === 1 && /^(game|sprint)$/.test(r.parts[0].kind);
+  /* a game or a sprint can't be picked up half way, so leaving one ends it */
+  const leave = () => { const r = R.run, to = away(r); if (oneGo(r)) { stopLive(); R.run = null; keep(); } else park(); R.go(to); };
   const homeOf = id => ({ matset: "mat", weak: "weak", review: "review", retry: "review", video: "video" }[id] || (id.startsWith("f-") ? "firm-" + id.slice(2) : id.startsWith("mix-") ? "p-" + id.slice(4) : "t-" + id));
   function startBlock(b, fresh) { const B = Plan.BLOCK[b]; start(B.test, "daily", Object.assign({ block: b, fresh }, B.opt)); }
 
@@ -127,7 +129,7 @@ window.Runner = (function () {
     const some = Kinds.given(q, a) || (Array.isArray(a.v) && a.v.length > 0), bad = some && Kinds.problem(q, a);
     if (bad) { a.bad = bad; return R.show(); }
     if (!some && P.skip === false) { a.bad = "This test doesn't let you leave a question. Answer it to go on."; return R.show(); }
-    a.bad = ""; if (q.k === "sql") sqlGood(q, a); step();
+    a.bad = ""; if (!some) a.passed = 1; if (q.k === "sql") sqlGood(q, a); step();
   }
   function check() {
     const P = part(), q = P.qs[P.i], a = cur(); if (a.over) return; stamp(); a.bad = Kinds.problem(q, a); if (a.bad) return R.show();
@@ -168,7 +170,7 @@ window.Runner = (function () {
     const tq = tried.reduce((o, x) => { const lim = x.q.pace || P.pace; if (lim) { o.n++; o.t += x.a.t || 0; o.lim += lim; } return o; }, { n: 0, t: 0, lim: 0 });
     Seen.mark([...new Set(tried.map(x => x.q.fx).filter(Boolean))]);
     if (tried.some(x => x.q.k === "sjt")) { const t = Store.get("talk"); t.sjt = t.sjt || {}; tried.forEach(x => { if (x.q.k === "sjt") t.sjt[x.q.id] = R.run.date; }); Store.set("talk", t); }
-    return { name: P.name, kind: "set", right, wrong, blank, total: list.length, score, max, text, secs: Math.round(P.spent), of: P.endless ? 0 : P.qs.length, count: P.endless ? right : undefined, tq: tq.n ? { n: tq.n, t: Math.round(tq.t * 10) / 10, lim: Math.round(tq.lim * 10) / 10 } : undefined };
+    return { name: P.name, kind: "set", right, wrong, blank, total: list.length, score, max, text, early: hard && P.ended && seen.some(x => !(x.a.t > 0)) ? 1 : undefined, secs: Math.round(P.spent), of: P.endless ? 0 : P.qs.length, count: P.endless ? right : undefined, tq: tq.n ? { n: tq.n, t: Math.round(tq.t * 10) / 10, lim: Math.round(tq.lim * 10) / 10 } : undefined };
   }
   /* a question that can be asked again on its own, with the tables it needs */
   function whole(P, q) {
@@ -189,12 +191,13 @@ window.Runner = (function () {
   }
   const addUp = l => { const x = l.filter(o => o.tq).reduce((o, y) => ({ n: o.n + y.tq.n, t: o.t + y.tq.t, lim: o.lim + y.tq.lim }), { n: 0, t: 0, lim: 0 }); return x.n ? { n: x.n, t: Math.round(x.t * 10) / 10, lim: Math.round(x.lim * 10) / 10 } : undefined; };
   function finishRun() {
+    { const r = R.run; if (r.test !== "baseline" && r.results.length && r.results.every(x => x.kind === "set" && !(x.right + x.wrong))) { const to = away(r); R.run = null; keep(); return R.go(to); } }      /* nothing answered, so nothing to keep */
     const r = R.run, t = testOf(r.test), res = r.results, A = Store.get("attempts"); A.n = (A.n || 0) + 1; A.list = A.list || [];
     const sc = res.filter(x => x.max), score = sc.reduce((n, x) => n + x.score, 0), max = sc.reduce((n, x) => n + x.max, 0), secs = r.parts.reduce((n, p) => n + p.spent, 0), pct = max ? Math.max(0, Math.round(score / max * 100)) : undefined;
     const e = { id: A.n, slot: "att-" + (A.n % SLOTS), test: r.test, mode: r.mode, at: Date.now(), secs: Math.round(secs), text: res.length === 1 ? res[0].text : max ? `${pct}% overall` : "Done", pct };
-    if (res.length === 1 && res[0].count !== undefined) e.count = res[0].count; if (r.block) e.block = r.block; if (res.some(x => x.of && x.total < x.of)) e.part = 1;
+    if (res.length === 1 && res[0].count !== undefined) e.count = res[0].count; if (r.block) e.block = r.block; if (res.some(x => x.early || (x.of && x.total < x.of))) e.part = 1; const sp = r.parts[0]; if (sp && sp.kind === "sprint") { e.len = sp.len; if (sp.op) e.op = sp.op; e.level = sp.level; } if (r.opt.chain) e.chain = r.opt.chain;
     const sets = res.filter(x => x.kind === "set"); if (sets.length) { e.n = sets.reduce((n, x) => n + x.right + x.wrong, 0); e.ok = sets.reduce((n, x) => n + x.right, 0); }
-    const tq = addUp(res); if (tq) e.tq = tq; if (r.opt.from) e.from = r.opt.from; if (r.test === "matset") e.ids = r.opt.ids; if (/^mix-/.test(r.test)) e.opt = { subs: r.opt.subs, n: r.opt.n, real: r.opt.real };
+    const tq = addUp(res); if (tq) e.tq = tq; if (r.opt.from) e.from = r.opt.from; if (r.opt.unit) e.unit = r.opt.unit; if (r.test === "baseline") Coach.placed(r); if (r.test === "matset") e.ids = r.opt.ids; if (/^mix-/.test(r.test)) e.opt = { subs: r.opt.subs, n: r.opt.n, real: r.opt.real };
     /* a firm's full run also counts as an attempt at each test inside it */
     const inner = t.firm ? [...new Set(r.parts.map(p => p.from))].map((from, k) => { const l = res.filter((x, i) => r.parts[i].from === from), m = l.filter(x => x.max), mx = m.reduce((n, x) => n + x.max, 0), p = mx ? Math.max(0, Math.round(m.reduce((n, x) => n + x.score, 0) / mx * 100)) : undefined, o = { id: e.id + (k + 1) / 100, in: e.id, slot: e.slot, test: from, mode: r.mode, at: e.at, secs: Math.round(r.parts.filter(x => x.from === from).reduce((n, x) => n + x.spent, 0)), text: l.length === 1 ? l[0].text : mx ? `${p}% overall` : "Done", pct: p }, q = addUp(l); if (l.length === 1 && l[0].count !== undefined) o.count = l[0].count; if (q) o.tq = q; if (l.some(x => x.of && x.total < x.of)) o.part = 1; return o; }) : [];
     A.list = A.list.concat(inner, e).slice(-500); Store.set("attempts", A);
@@ -213,10 +216,10 @@ window.Runner = (function () {
     else if (n > 1) steps = `<ol class="steps">${specs.map((p, i) => `<li class="${i === r.p ? "on" : i < r.p ? "did" : ""}"><span>${i < r.p ? icon("check") : ""}${esc(p.name)}</span></li>`).join("")}</ol>`;
     const body = P.wait ? Wait(P, n) : { set: Questions, sprint: Sprint, code: Code, talk: Talk, game: Game, case: Case }[P.kind](P);
     const set = P.kind === "set" && !P.wait && P.stage === "go", done = set ? (P.endless ? 0 : (P.i + (P.ans[P.i] && P.ans[P.i].over ? 1 : 0)) / P.qs.length) : 0;
-    return `<header class="bar"><div><p class="mode">${mode}</p><h1>${esc(r.mode === "daily" ? Plan.BLOCK[r.block].name : chosen(r) || t.name)}</h1></div><p class="clock" hidden>${icon("clock")}<b id="clock"></b> <span id="clockword"></span></p><button data-act="leave">Save and leave</button></header>${steps}${set ? `<div class="prog" role="progressbar" aria-label="Progress" aria-valuenow="${Math.round(done * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${done * 100}%"></i></div>` : ""}${body}`;
+    return `<header class="bar"><div><p class="mode">${mode}</p><h1>${esc(r.mode === "daily" ? Plan.BLOCK[r.block].name : chosen(r) || t.name)}</h1></div><p class="clock" hidden>${icon("clock")}<b id="clock"></b> <span id="clockword"></span></p><button data-act="leave">${oneGo(r) ? "Quit" : "Save and leave"}</button></header>${steps}${set ? `<div class="prog" role="progressbar" aria-label="Progress" aria-valuenow="${Math.round(done * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${done * 100}%"></i></div>` : ""}${body}`;
   }
   /* a set made of kinds you picked yourself is named after them, not "Your weak spots" */
-  function chosen(r) { const o = r.test === "weak" && r.opt && r.opt.only; if (!o || !o.length) return ""; const at = o[0].indexOf(":"), b = o[0].slice(0, at), t = o[0].slice(at + 1); if (o.length === 1) return typeName(b, t); const l = Learn.forType(b, t); return l ? l.t : ""; }
+  function chosen(r) { if (r.opt && r.opt.unit) return Coach.unit(r.opt.unit).n; const o = r.test === "weak" && r.opt && r.opt.only; if (!o || !o.length) return ""; const at = o[0].indexOf(":"), b = o[0].slice(0, at), t = o[0].slice(at + 1); if (o.length === 1) return typeName(b, t); const l = Learn.forType(b, t); return l ? l.t : ""; }
   const Wait = (P, n) => `<section class="card mid">${Pebble.draw("sleep")}<h2>Part ${R.run.p + 1} of ${n}: ${esc(P.name)}</h2><p>${P.qs ? `${P.endless ? "As many as you can" : `${P.qs.length} questions`}${P.secs ? ` in ${UI.spell(P.secs)}` : ""}.` : P.secs ? UI.spell(P.secs) + "." : ""} ${P.nocalc ? "No calculator." : P.calc ? "You can use a calculator." : ""}${P.mark ? " A wrong answer costs a mark." : ""}</p><p>The clock is stopped. Take a breath.</p><button class="go" data-act="begin" data-focus>Start this part <kbd>Enter</kbd></button></section>`;
 
   function palette(P) {
@@ -256,7 +259,7 @@ window.Runner = (function () {
   const fastest = (q, stat) => { const f = Fast.how(q, stat); return f ? `<p class="fast">${icon("bolt")}<span><b>Fastest way</b> ${esc(f)}</span></p>` : ""; };
   const lessonLink = (stat, type) => { const l = real() ? null : Learn.forType(stat, type); return l ? `<p class="tolesson"><a href="#l-${l.id}">${icon("learn")}Read the lesson: ${esc(l.t)}</a></p>` : ""; };
   /* how long it took against the time the real test gives */
-  function took(P, q, a) { const lim = q.pace || P.pace, t = a.t || 0; if (!lim || t < 1 || a.gave) return ""; const over = t > lim * 1.05; return `<p class="tell took ${over ? "slow" : ""}">${icon("clock")}You took ${clockText(t)}. ${q.k === "bank" ? "Aim for" : "The real test gives"} about ${clockText(lim)}.</p>`; }
+  function took(P, q, a) { const lim = q.pace || P.pace, t = a.t || 0; if (!lim || t < 1 || a.gave) return ""; const over = t > lim * 1.05; return `<p class="tell took ${over ? "slow" : ""}">${icon("clock")}You took ${clockText(t)}. ${q.k === "bank" || q.k !== "bank" && (!real() && /^(weak|review|retry|b-|baseline|chain)/.test(R.run.test)) ? "Aim for" : "The real test gives"} about ${clockText(lim)}.</p>`; }
   function feedback(P, q, a) {
     const g = Kinds.grade(q, a), part = q.k === "fields" ? q.fields.length : q.k === "sjt" ? 2 : 0;
     let run = 0; for (let i = P.i; i >= 0 && P.ans[i] && P.ans[i].ok && !P.ans[i].hint; i--) run++;
@@ -437,13 +440,12 @@ window.Runner = (function () {
     giveup() { const a = cur(); a.over = true; a.gave = true; a.ok = false; a.s = 0; R.show(); },
     tour(v) { const P = part(), l = tourList(P, v); if (!l.length) return; P.tour = l; P.i = l[0]; P.qspent = 0; P.stage = "go"; R.show(1); },
     handin: endPart, selfdone() { part().selfed = true; endPart(); },
-    endask() { R.run.sure = 1; R.show(); }, endno() { delete R.run.sure; R.show(); }, endnow() { delete R.run.sure; endPart(); },
+    endask() { R.run.sure = 1; R.show(); }, endno() { delete R.run.sure; R.show(); }, endnow() { delete R.run.sure; part().ended = 1; endPart(); },
     tab(v) { part().tab = +v; R.show(); },
     pick(v) {
       const P = part(), q = P.qs[P.i], a = cur(); if (locked(P, a)) return; a.bad = "";
       if (q.k === "multi" || q.k === "order") {
         const l = a.v || [], i = +v; a.v = l.includes(i) ? l.filter(x => x !== i) : q.k === "multi" && l.length >= q.n ? l : l.concat(i);
-        if (q.k === "order" && a.v.length === q.items.length - 1 && !l.includes(i)) a.v.push(q.items.findIndex((_, k) => !a.v.includes(k)));
         return R.show();
       }
       a.v = q.k === "tfc" ? v : +v; delete a.skipped;
@@ -558,7 +560,7 @@ window.Runner = (function () {
   /* the same questions again: the wrong ones or the flagged ones from one attempt, or everything on the review list */
   const RETRY = { id: "retry", track: "drills", name: "Try again", parts: [{ kind: "set", name: "Try again", stat: "", make: (r, w, o) => again(o || {}), back: true, skip: true, calc: true }] };
   const SPECIAL = { weak: WEAK, review: REVIEW, retry: RETRY }; Object.defineProperty(SPECIAL, "video", { enumerable: true, get: () => Hire.TEST });
-  const missed = (e, q, a) => (e.mode === "real" || a.over || a.gave || Kinds.given(q, a)) && !a.ok;
+  const missed = (e, q, a) => ((e.mode === "real" && (a.late || a.passed || a.t > 0)) || a.over || a.gave || Kinds.given(q, a)) && !a.ok;
   function again(o) {
     if (!o.from) return Study.load(Study.waiting()).slice(0, 20);
     const e = (Store.get("attempts").list || []).find(a => a.id === o.from), d = e && Store.get(e.slot); if (!d || d.id !== e.id) return [];

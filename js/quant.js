@@ -9,6 +9,7 @@
   keep(TESTS, t => /^(trading|drills|games)$/.test(t.track) && !GONE.test(t.id) && (MATQ.length || !/^(b-mat|matset)$/.test(t.id)));
   TESTS.forEach(t => { t.firms = t.firms.filter(f => /Optiver|SIG|IMC|Jane Street|Flow Traders/.test(f)); if (t.track === "games") t.like = t.like.replace(/^Pymetrics.*Optiver.*$/, "Optiver's Zap-N"); });
   const odd = TESTS.find(t => t.id === "tradecode"); if (odd) { odd.like = "SIG, IMC, Optiver"; }
+  TESTS.forEach(t => { if (/^g-(digits|balloon|towers)$/.test(t.id)) { t.like = "Games like these turn up in online tests"; t.unsure = ["Which games a trading firm would give you. The set changes.", "How they're scored."]; t.src = t.src.filter(k => !/^(ctJpm|pym)$/.test(k)); } });
   keep(TRACKS, t => /^(trading|drills|games)$/.test(t.id));
   Object.assign(TRACKS.find(t => t.id === "games"), { firms: "Optiver Zap-N", short: "Short games for focus, memory and risk" });
   keep(Firms.LIST, f => f.kind === "Quant trading");
@@ -33,10 +34,10 @@
   keep(OFFICIAL, o => /^(Optiver|IMC|Flow Traders)$/.test(o.name));
   const was = window.TOPICS;
   window.TOPICS = K => {
-    const L = was(K).filter(t => /^(maths|seq|prob|trading|logic|stats|code|talk|games)$/.test(t.id));
+    const L = was(K).filter(t => /^(maths|seq|prob|trading|logic|stats|code|talk)$/.test(t.id));
     L.forEach(t => { t.tests = t.tests.filter(x => TESTS.some(y => y.id === x)); if (t.id === "games") t.subs = t.subs.filter(x => !/^(bubbles|proof|arrows|stop)$/.test(x.id)); });
     const lg = L.find(t => t.id === "logic"); if (lg) { lg.name = "Pattern reasoning"; lg.s = "Shapes and number patterns, for IMC's new test."; lg.subs = lg.subs.filter(x => /^(grids|next|odd|letters)$/.test(x.id)); lg.tests = ["imcshl"]; }
-    const s = L.find(t => t.id === "stats"); if (s) { s.name = "Statistics"; s.s = "Averages, spread, testing, correlation and regression."; s.subs = s.subs.filter(x => !/^(metric|miss)$/.test(x.id)); }
+    const s = L.find(t => t.id === "stats"); if (s) { s.name = "Statistics"; s.s = "Averages, spread, testing, correlation and regression."; s.subs = s.subs.filter(x => !/^(metric|miss|ab)$/.test(x.id)); }
     const talk = L.find(t => t.id === "talk"); if (talk) talk.s = "Say your answers out loud, then check them.";
     if (MATQ.length) L.splice(1, 0, K.topic("mat", "Trading and maths", "consulting", "mixed", "MAT question bank", "Real interview questions from Michigan Algorithmic Traders, with full solutions.",
       Mat.CATS.filter(c => c.daily).map(c => K.sub(c.id, c.name, c.s, "mat", [c.name], 300, (r, n) => Mat.draw(r.rng, n, [c.name]), { max: Mat.count(c.name) })), { counts: [1, 3, 5, 10, 15], n: 5, calc: false, tests: ["odds", "sig", "janest"], note: "You work each one out on paper, look at the solution, and say honestly if you got it." }));

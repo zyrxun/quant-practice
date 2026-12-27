@@ -108,9 +108,9 @@
     r => { const n = r.int(13, 24); return [`2 to the power ${n}`, 2 ** n, `2¹⁰ is about 1,000, so 2^${n} is about ${f(2 ** (n - 10))} × 1,000.`]; },
     r => { const a = r.int(200, 990), b = r.int(13, 79); return [`${f(a * 10)} ÷ ${b}`, a * 10 / b, `Use a nearby easy number for ${b}.`]; },
     r => { const p = r.int(11, 89), n = r.int(1200, 9800); return [`${p}% of ${f(n)}`, p * n / 100, `10% is ${f(n / 10)}. Build up from there.`]; },
-    r => { const n = r.pick([50, 80, 120, 150, 200, 300]), s = r.pick([6, 4, 8]); return [`The average number of 1s in ${n} rolls of a ${s}-sided die`, n / s, `${n} ÷ ${s}.`]; },
+    r => { const n = r.pick([50, 80, 120, 150, 200, 300]), s = r.pick([6, 4, 8]); return [`The average number of 1s in ${n} rolls of a${s === 8 ? "n" : ""} ${s}-sided die`, n / s, `${n} ÷ ${s}.`]; },
     r => { const n = r.int(6, 14), k = r.int(3, 5); return [`How many ways can you pick ${k} people from ${n}?`, choose(n, k), `Multiply ${k} numbers down from ${n}, then divide by ${k}!.`]; },
-    r => { const d = r.int(30, 400), h = r.int(2, 9); return [`How many seconds are there in ${Math.floor(d / 60)} hours, ${d % 60} minutes and ${h} seconds?`, d * 60 + h, "An hour is 3,600 seconds."]; }
+    r => { const d = r.int(30, 400), h = r.int(2, 9); return [`How many seconds are there in ${Math.floor(d / 60)} hour${Math.floor(d / 60) === 1 ? "" : "s"}, ${d % 60} minute${d % 60 === 1 ? "" : "s"} and ${h} seconds?`, d * 60 + h, "An hour is 3,600 seconds."]; }
   ];
   const dp = v => (Number.isInteger(v) || v >= 100 ? 0 : 2);
   function intervals(rng, n) {

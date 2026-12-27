@@ -14,7 +14,7 @@ window.Kinds = (function () {
     const v = Gen.parseAnswer(s); return Number.isFinite(v) ? (k === 1 ? [v] : [v, v * k]) : [];
   }
   function near(q, text) {
-    const pct = /%/.test(text), whole = Number.isInteger(q.val) && !q.pct, tol = q.tol !== undefined ? q.tol + 1e-9 : q.exact ? 1e-6 : Math.min(whole ? 0.45 : Infinity, Math.max(0.0015, Math.abs(q.val) * 0.004));
+    const pct = /%/.test(text), whole = Number.isInteger(q.val) && !q.pct, tol = q.tol !== undefined ? q.tol + 1e-9 : q.exact ? 1e-6 : Math.min(whole ? 0.45 : Infinity, Math.max(0.0015, Math.abs(q.val) * 0.004, Math.abs(q.val) < 1 && !q.pct ? Math.min(0.00501, Math.abs(q.val) * .05) : 0));
     return numbers(text).some(v => {
       const l = [v]; if (q.pct && !pct) l.push(v / 100); if (q.pct100 && pct) { l.length = 0; l.push(v * 100); } if (!q.pct && !q.pct100 && pct && Math.abs(q.val) > 1) l.push(v * 100);
       return l.some(x => Math.abs((q.signless ? Math.abs(x) : x) - (q.signless ? Math.abs(q.val) : q.val)) <= tol);

@@ -69,7 +69,7 @@ window.Learn = (function () {
     <section class="rule"><h2>Remember</h2>${l.rule.map(r => `<p>${esc(r)}</p>`).join("")}</section>
     <section class="card"><h2>Easy to get wrong</h2><ul class="traps">${l.traps.map(t => `<li>${icon("cross")}<span>${esc(t)}</span></li>`).join("")}</ul></section>
     ${see.length ? `<section class="lot-l"><h2>See it done well</h2><ul class="lessons">${see.map(x => card("x-" + x.id, x, `Example answer, ${x.len}`)).join("")}</ul></section>` : ""}
-    <p class="row starts">${button(l.go, "go")}<button class="${d ? "did" : ""}" data-act="learnt" data-v="${id}" aria-pressed="${!!d}">${icon("check")}${d ? "Learnt" : "Mark as learnt"}</button><a class="btn" href="#l-${nx.id}">Next: ${esc(nx.t)}</a></p>${d ? Prep.onward() : ""}</div>`;
+    ${(u => (u ? `<p class="row"><a class="btn" href="#u-${u.id}">${icon("left")}Back to the topic: ${esc(u.n)}</a></p>` : ""))(Coach.U.find(u => u.L.includes(id)))}<p class="row starts">${(u => (u ? `<button class="go" data-act="unit" data-v="${u.id}">Practise 10 questions</button>` : button(l.go, "go")))(Coach.U.find(u => u.L.includes(id)))}<button class="${d ? "did" : ""}" data-act="learnt" data-v="${id}" aria-pressed="${!!d}">${icon("check")}${d ? "Learnt" : "Mark as learnt"}</button><a class="btn" href="#l-${nx.id}">Next: ${esc(nx.t)}</a></p>${d ? Prep.onward() : ""}</div>`;
   }
 
   /* ---------- one example answer ---------- */

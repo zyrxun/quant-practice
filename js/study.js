@@ -20,13 +20,14 @@ window.Study = (function () {
 
   /* ---------- scores ---------- */
   const val = a => (a.count !== undefined ? a.count : a.pct);
+  const like = (a, b) => (a.len || 0) === (b.len || 0) && (a.op || "") === (b.op || "") && (a.level || "") === (b.level || ""), play = t => t.parts.every(p => p.kind === "game");
   const history = id => runs().filter(a => a.test === id && val(a) !== undefined);
   function bests() {
-    const by = {}; runs().forEach(a => { if (val(a) === undefined || a.part || /^mix-|^weak$/.test(a.test) || a.test === "review" || a.test === "retry") return; const t = Runner.testOf(a.test); if (!t || (a.mode !== "real" && !t.drill && t.track !== "games")) return; const b = by[a.test]; if (!b || val(a) > val(b)) by[a.test] = a; });
+    const by = {}; runs().forEach(a => { if (val(a) === undefined || a.part || /^mix-|^weak$/.test(a.test) || a.test === "review" || a.test === "retry") return; const t = Runner.testOf(a.test); if (!t || (a.mode !== "real" && !t.drill && !t.speed && t.track !== "games" && !play(t))) return; const b = by[a.test]; if (!b || val(a) > val(b)) by[a.test] = a; });
     return Object.values(by).sort((a, b) => b.at - a.at);
   }
   /* was this attempt the best so far for its test? */
-  const isBest = a => { if (/^mix-/.test(a.test)) return false; const l = history(a.test).filter(x => x.id !== a.id && x.id < a.id && x.mode === a.mode && !x.part); return l.length > 0 && !a.part && val(a) !== undefined && val(a) > Math.max(...l.map(val)); };
+  const isBest = a => { if (/^mix-/.test(a.test)) return false; const l = history(a.test).filter(x => x.id !== a.id && x.id < a.id && x.mode === a.mode && !x.part && like(x, a)); return l.length > 0 && !a.part && val(a) !== undefined && val(a) > Math.max(...l.map(val)); };
 
   /* ---------- time per question against the real limit ---------- */
   function pace(id) {

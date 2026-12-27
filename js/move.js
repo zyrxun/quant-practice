@@ -6,7 +6,7 @@ window.Move = (function () {
   const pipe = async (bytes, s) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer());
   const to64 = b => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
   async function pack() {
-    const docs = Store.all(), road = docs.road || { ts: 1 }; if (Coach.me().set) road.me = Coach.me(); docs.road = road;
+    const docs = Store.all(), road = docs.road || { ts: 1 }; if (Coach.me().set) road.me = Coach.me(); road.set = Object.assign({ p: 2 }, Coach.get()); docs.road = road;
     return "QT1:" + to64(await pipe(new TextEncoder().encode(JSON.stringify(docs)), new CompressionStream("gzip")));
   }
   async function unpack(t) {
