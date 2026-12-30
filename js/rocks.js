@@ -1,4 +1,4 @@
-/* The rocks Pebble can turn into. One turns up inside a stone at certain heights of the tower, and once found you can choose it on the tower page.
+/* The rocks Pebble can turn into. One turns up inside a stone at certain heights of the tower, and once found you can choose it on the "Dress up Pebble" page.
    Each is drawn in Pebble's own space, 220 across, and fills roughly the same room as the plain stone (29 to 190 and 70 to 203) so that every
    outfit in wear.js still fits. The face sits a little to the left, so the flat front of each cut stone does too. */
 window.Rocks = (function () {
@@ -69,7 +69,7 @@ window.Rocks = (function () {
   ];
   const get = id => LIST.find(r => r.id === id) || LIST[0], at = n => LIST.find(r => r.from && r.from === n), nextOf = n => LIST.find(r => r.from > n);
   /* the one Pebble is now. Anything not found yet falls back to the plain stone */
-  const now = () => { const r = get(Store.get("prefs").rock); return r.from <= Tower.count() ? r : LIST[0]; };
+  const now = () => { const r = get(Store.look("prefs").rock); return r.from <= Tower.count() ? r : LIST[0]; };
   const pick = id => { const p = Store.get("prefs"); p.rock = id; Store.set("prefs", p); };
   /* a flat stone of the tower with something in it */
   const inTower = (r, x, y, w, h) => `<path d="${soft([[x - w, y], [x - w * .72, y - h], [x + w * .72, y - h], [x + w, y], [x + w * .66, y + h * .8], [x - w * .66, y + h * .8]], 4)}" fill="${r.high}"/><path d="${soft([[x - w, y], [x + w, y], [x + w * .66, y + h * .8], [x - w * .66, y + h * .8]], 4)}" fill="${r.low}"/><path d="M${x - w * .66} ${y - h * .9}L${x - w * .36} ${y}M${x + w * .66} ${y - h * .9}L${x + w * .36} ${y}M${x - w * .36} ${y}L${x} ${y - h * .9} ${x + w * .36} ${y}" fill="none" stroke="#fff" stroke-width="1.600" opacity=".6"/>${spark(x + w * .7, y - h * .7, h * .62)}`;

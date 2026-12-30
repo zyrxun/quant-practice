@@ -80,7 +80,7 @@ window.Learn = (function () {
     return `${crumbs([["Learn", "learn"], ["Example answers", "examples"], [x.t]])}${Pages.flat("k-" + x.k, icon("quote"), esc(x.t), `${esc(x.len[0].toUpperCase() + x.len.slice(1))}. ${esc(x.note || "The person and the numbers are made up. Borrow the shape, not the story.")}`)}
     <div class="vs">${side("weak", x.weak)}${side("strong", x.strong)}</div>
     ${from.length ? `<section class="lot-l"><h2>The lesson behind it</h2><ul class="lessons">${from.map(l => card("l-" + l.id, l, l.sum, done()[l.id])).join("")}</ul></section>` : ""}
-    <p class="row starts">${button(x.go, "go")}<button class="${d ? "did" : ""}" data-act="learnt" data-v="x-${id}" aria-pressed="${!!d}">${icon("check")}${d ? "Read" : "Mark as read"}</button><a class="btn" href="#x-${nx.id}">Next: ${esc(nx.t)}</a></p>${d ? Prep.onward() : ""}`;
+    <p class="row starts">${button(x.go, "go")}<button class="${d ? "did" : ""}" data-act="learnt" data-v="x-${id}" aria-pressed="${!!d}">${icon("check")}${d ? "Read" : "Mark as read"}</button>${Stories.from(id)}<a class="btn" href="#x-${nx.id}">Next: ${esc(nx.t)}</a></p>${d ? Prep.onward() : ""}`;
   }
 
   /* ticking one off. Starting its practice ticks it too. */
@@ -91,5 +91,5 @@ window.Learn = (function () {
     return route.startsWith("l-") ? Lesson(route.slice(2)) : Example(route.slice(2));
   }
   const mine = r => /^(learn|examples|formulas)$|^[lx]-/.test(r);
-  return { Page, mine, forType, lesson, example, tick, done, spots, card };
+  return { Page, mine, forType, lesson, example, tick, done, spots, card, marked };
 })();

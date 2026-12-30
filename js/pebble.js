@@ -11,7 +11,10 @@ window.Pebble = (function () {
     happy: `${L("M60 139q10-13 20 0M108 139q10-13 20 0", 5.6)}<path d="M82 148h24q-1 13-12 13t-12-13z" fill="#7c2f3b"/><path d="M87 157.500q7-4.500 14 0-2.500 3.500-7 3.500t-7-3.500z" fill="#ff9c9c"/>`,
     sleep: `${L("M60 136q10 9 20 0M108 136q10 9 20 0", 5.4)}${L("M89 154h10", 4.6)}`,
     think: `${eyes(136, 3, -4.6)}${L("M60 119q9-5 18-2M109 113q10-6 19 0", 4.8)}${L("M88 155q6 3 13-2", 4.8)}`,
-    oops: `${eyes(138, 2, -3.4)}${L("M59 122q8-7 18-7M129 122q-8-7-18-7", 4.8)}${L("M84 157q5-6 10 0t10 0", 4.8)}<path d="M150 92q9 12 0 17-9-5 0-17z" fill="#7cc6ec"/>`
+    oops: `${eyes(138, 2, -3.4)}${L("M59 122q8-7 18-7M129 122q-8-7-18-7", 4.8)}${L("M84 157q5-6 10 0t10 0", 4.8)}<path d="M150 92q9 12 0 17-9-5 0-17z" fill="#7cc6ec"/>`,
+    /* these two are for the rock clash */
+    fierce: `${eyes(139, 2.4, -2.6)}<path d="M54 112l34 13v-14l-32-12zM134 112l-34 13v-14l32-12z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="76" y="151" width="36" height="15" rx="5" fill="#fff" stroke="${INK}" stroke-width="4"/>${L("M85 152v13M94 152v13M103 152v13M77 158.500h34", 2.6)}`,
+    scared: `${[70, 118].map(x => `<ellipse cx="${x}" cy="136" rx="15" ry="17" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="${x + 1}" cy="137" r="5" fill="${INK}"/>`).join("")}${L("M52 113q9-9 19-7M136 113q-9-9-19-7", 4.8)}<ellipse cx="94" cy="163" rx="10" ry="8" fill="#7c2f3b" stroke="${INK}" stroke-width="4"/><path d="M150 88q9 12 0 17-9-5 0-17z" fill="#7cc6ec"/>`
   };
   const PROP = {
     cap: `<g transform="translate(2 28) rotate(-3 110 46)"><path d="M78 36q32-14 64 0v14q-32-13-64 0z" fill="#23495e"/><path d="M110 8l56 20-56 20-56-20z" fill="#33708f"/><path d="M54 28l56 20 56-20v5l-56 20-56-20z" fill="#23495e"/><path d="M110 28l42 10v18" fill="none" stroke="#f3c64f" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="152" cy="59" r="5" fill="#f3c64f"/></g>`,
@@ -25,20 +28,25 @@ window.Pebble = (function () {
   const BODY = "M29 148c-3-42 31-76 80-78 51-2 83 32 81 76-2 39-35 57-83 57s-75-18-78-55z";
   /* the plain stone: its stripes, light, shade and speckles */
   const PLAIN = `<path d="M20 150c20 40 160 44 182-14v80H20z" fill="#8c99a9"/><path d="M130 56q28 64-10 156h17q36-88 10-156z" fill="#e2e8ee"/><path d="M157 62q26 62-4 146h7q30-80 4-146z" fill="#e2e8ee"/><path d="M29 148c-3-42 31-76 80-78 20-1 37 4 50 12-60-14-116 14-124 86q-5-9-6-20z" fill="#c3cdd7"/><g fill="#7c8898"><circle cx="92" cy="88" r="3"/><circle cx="110" cy="98" r="2.200"/><circle cx="48" cy="172" r="3"/><circle cx="112" cy="188" r="3"/><circle cx="178" cy="126" r="3.200"/><circle cx="176" cy="164" r="2.400"/></g>`;
-  /* mood: open, happy, sleep, think, oops. o: prop, wear (an outfit from wear.js), rock (one from rocks.js, or whichever Pebble is now), hid (show
-     only the shape), up (jumping out of the water), cls, on (the stones it's standing on, from tower.js) */
+  /* a hat takes the place of a cap or headphones, a crown takes the place of a hat, and nothing is drawn twice in the same spot */
+  const HEAD = { cap: 1, phones: 1 }, NIGHT = /edge|space|moon|planets|stars/;
+  function fits(l, prop) { if (!l) return [l, prop]; if (prop === "crown") return [Object.assign({}, l, { hat: "" }), prop]; if ((HEAD[prop] && l.hat) || (prop === "tie" && (l.coat || l.more.includes("trees"))) || (prop === "watch" && l.more.includes("peaks"))) return [l, ""]; return [l, prop]; }
+  /* mood: open, happy, sleep, think, oops, fierce, scared. o: prop, wear (everything from one place in wear.js), look (a mix of pieces, or 0 for none. Left out, it's
+     the one you chose), rock (one from rocks.js, or whichever Pebble is now), hid (show only the shape), up (jumping out of the water), cls, on (the
+     stones it's standing on, from tower.js) */
   function draw(mood, o) {
-    o = o || {}; const id = "pb" + (++n), on = o.on, up = o.up && !on, W = Wear[o.wear] || {}, G = o.rock ? Rocks.get(o.rock) : Rocks.now(), d = G.d || BODY, [c1, c2] = G.cheeks || [50, 136];
-    if (on) return `<svg class="peb perched ${o.wear ? "in-" + o.wear : ""} ${o.cls || ""} ${mood}" viewBox="0 0 220 ${Math.round(214 + on.h)}" aria-hidden="true"><g class="pile">${on.old}</g><g class="fall">${on.last}${inner(mood, { prop: o.prop, wear: o.wear, rock: o.rock, hid: o.hid })}</g></svg>`;
-    return `<svg class="peb ${o.cls || ""} ${mood}" viewBox="0 0 220 214" aria-hidden="true"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>
+    o = o || {}; const id = "pb" + (++n), on = o.on, up = o.up && !on, [look, prop] = fits(o.wear ? Wear.all(o.wear) : o.look === undefined ? Wear.mine() : o.look, o.prop), W = look ? Wear.layers(look) : {}, tall = look ? Wear.tall(look) : "", night = NIGHT.test(o.wear), G = o.rock ? Rocks.get(o.rock) : Rocks.now(), d = G.d || BODY, [c1, c2] = G.cheeks || [50, 136];
+    if (on) return `<svg class="peb perched ${tall} ${o.cls || ""} ${mood}" viewBox="0 0 220 ${Math.round(214 + on.h)}" aria-hidden="true"><g class="pile">${on.old}</g><g class="fall">${on.last}${inner(mood, { prop: o.prop, wear: o.wear, look: o.look, rock: o.rock, hid: o.hid })}</g></svg>`;
+    /* an umbrella or a tall hat needs more room, so the picture gets bigger round it */
+    return `<svg class="peb ${o.cls || ""} ${mood}" viewBox="${o.free || !tall || /mini|face/.test(o.cls) ? "0 0 220 214" : tall === "in-clouds" ? "-30 -80 280 294" : "-26 -58 272 272"}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>
       <ellipse cx="110" cy="205" rx="${up ? 52 : 76}" ry="7" class="sh"/>
       ${up ? `<g class="splash"><path d="M30 196q-14-12-12-34 16 10 22 30zM190 196q14-12 12-34-16 10-22 30zM58 202q-14-4-20-18 16 0 26 14zM162 202q14-4 20-18-16 0-26 14z"/><circle cx="14" cy="142" r="6"/><circle cx="206" cy="142" r="6"/><circle cx="32" cy="150" r="3.500"/><circle cx="190" cy="126" r="4"/></g>` : ""}
-      <g class="bod"${up ? ` transform="translate(0 -16)"` : ""}><g${o.hid ? ` class="hid${/edge|space|moon|planets|stars/.test(o.wear) ? " night" : ""}"` : ""}>${W.under || ""}${G.under || ""}<path d="${d}" fill="${G.base || "#aab6c3"}"/><g clip-path="url(#${id})">${G.inside || PLAIN}${W.body || ""}</g>
+      <g class="bod"${up ? ` transform="translate(0 -16)"` : ""}><g${o.hid ? ` class="hid${night ? " night" : ""}"` : ""}>${W.under || ""}${G.under || ""}<path d="${d}" fill="${G.base || "#aab6c3"}"/><g clip-path="url(#${id})">${G.inside || PLAIN}${W.body || ""}</g>
         ${G.d ? G.shine || "" : L("M52 106q14-17 34-22", 7, "#e6ecf1")}<g fill="${G.cheek || "#ff9d9d"}" opacity=".72"><ellipse cx="${c1}" cy="153" rx="9" ry="6"/><ellipse cx="${c2}" cy="153" rx="9" ry="6"/></g>
-        ${FACE[mood] || FACE.open}${o.hid ? "" : G.over || ""}${W.over || ""}</g>${o.hid ? `<text class="q" x="108" y="162">?</text>` : ""}${o.prop ? (o.wear && o.prop === "zzz" ? `<g transform="translate(66 -34)"${/edge|space|moon|planets|stars/.test(o.wear) ? ` color="#fff"` : ""}>${PROP.zzz}</g>` : PROP[o.prop]) : ""}</g></svg>`;
+        ${FACE[mood] || FACE.open}${o.hid ? "" : G.over || ""}${W.over || ""}</g>${o.hid ? `<text class="q" x="108" y="162">?</text>` : ""}${prop ? (look && look.hat && prop === "zzz" ? `<g transform="translate(66 -34)"${night || o.night ? ` color="#fff"` : ""}>${PROP.zzz}</g>` : PROP[prop]) : ""}</g></svg>`;
   }
   /* just the stone, close up, for the logo and small places */
-  const head = (mood, cls) => draw(mood || "open", { cls: "face " + (cls || "") }).replace('viewBox="0 0 220 214"', 'viewBox="24 60 172 148"');
+  const head = (mood, cls) => draw(mood || "open", { look: 0, cls: "face " + (cls || "") }).replace('viewBox="0 0 220 214"', 'viewBox="24 60 172 148"');
 
   /* ---------- the river: day in the light theme, night in the dark one ---------- */
   const cloud = (x, y, s, c) => `<g class="cloud ${c}"><path transform="translate(${x} ${y}) scale(${s})" d="M14 40a14 14 0 010-28 20 20 0 0137-4 16 16 0 0125 10 11 11 0 01-2 22z"/></g>`;

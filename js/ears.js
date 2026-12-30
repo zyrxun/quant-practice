@@ -80,6 +80,8 @@ window.Ears = (function () {
     const t = document.getElementById(id); if (!t) return; const had = t.value.trim();
     into = { id, s: null }; into.s = start({ on(s) { const b = document.getElementById(id); if (!b) { if (into && into.s === s) into = null; return drop(s); } const w = words(s); if (w) { b.value = had ? had + " " + w : w; b.dispatchEvent(new Event("input", { bubbles: true })); } } }); paint();
   }
+  /* the box is about to go, or to hold something else: stop, and keep what's already in it */
+  function quit() { if (into) { const o = into; into = null; drop(o.s); } }
   const mic = id => (api ? `<div class="microw"><button type="button" data-act="dictate" data-v="${id}">${icon("mic")}<span>${into && into.id === id ? "Stop" : "Say it instead of typing"}</span></button><div class="ears" data-for="${id}" role="status"></div></div>` : "");
 
   /* When the page can't listen, the computer's own dictation still can, because it types into any box.
@@ -111,5 +113,5 @@ window.Ears = (function () {
     document.querySelectorAll('[data-act="dictate"] span').forEach(b => { const t = into && into.id === b.parentElement.dataset.v ? "Stop" : "Say it instead of typing"; if (b.textContent !== t) b.textContent = t; });
   }
 
-  return { wire, start, again, stop, drop, watch, dictate, mic, box, own, mine, fresh, paint, why, get none() { return WHY.none; }, words, count, get can() { return !!api; }, get now() { return cur; }, get asked() { return asked; } };
+  return { wire, start, again, stop, drop, watch, dictate, quit, mic, box, own, mine, fresh, paint, why, get none() { return WHY.none; }, words, count, get can() { return !!api; }, get now() { return cur; }, get asked() { return asked; } };
 })();

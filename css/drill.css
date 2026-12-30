@@ -1,0 +1,89 @@
+/* Drill Sergeant: the picture of the circle, the bar that shows your time, picking who's next, hearts, hard hats, ranks, and what to learn from a game. */
+
+#rollspot.drillspot { height: auto; min-height: clamp(210px, 35vh, 330px); }
+.roll.drill { height: clamp(210px, 35vh, 330px); background: #d9a062; transition: box-shadow .2s; }
+.roll.drill.mine { box-shadow: 0 0 0 4px #ffb81f, var(--shadow); }
+.roll.drill.low { box-shadow: 0 0 0 4px var(--no), var(--shadow); }
+.drill .fhud span { opacity: .86; }
+.dturn { justify-self: start; max-width: 100%; }
+.dturn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drill .rclock { min-width: 44px; text-align: center; }
+.drill .rclock:empty { visibility: hidden; }
+.drill .fhud .rclock { font-size: 26px; }
+.drill.low .rclock { background: #c92a2a; }
+.drill .frank { justify-self: end; }
+.drill .fnews { bottom: auto; top: 10px; max-width: calc(100% - 236px); white-space: normal; text-align: center; border-radius: 16px; text-wrap: balance; }
+.drill.told .rclock { visibility: hidden; }
+.drill .rbig { -webkit-text-stroke-color: rgb(40 22 12 / .85); }
+.drillspot ~ * .clashq { scroll-margin-top: calc(clamp(210px, 35vh, 330px) + 18px); }
+
+/* ---------- whose turn it is, and how long is left ---------- */
+.dtop { row-gap: 10px; }
+.dwho { margin: 0; font-size: 21px; font-weight: 900; }
+.dtop > .tell { margin: 0; flex: 1; white-space: nowrap; }
+.drillq.urgent { border-color: #e08a00; }
+.drillq.urgent .dwho { font-size: 25px; }
+.drillq.locked .pick, .drillq.locked .numbox { opacity: .72; }
+.fpips .ic { width: 22px; height: 22px; color: var(--soft); }
+.hatted { display: inline-flex; gap: 6px; align-items: center; padding: 3px 12px 3px 8px; border-radius: 99px; font-size: 14px; font-weight: 800; background: #ffd34a; color: #3a2600; }
+.hatted .ic { width: 22px; height: 22px; }
+.dtime { flex: 1 0 100%; position: relative; display: block; height: 12px; border-radius: 9px; background: var(--sunk); overflow: hidden; }
+.dtime b { display: block; height: 100%; border-radius: 9px; transform-origin: left; background: var(--soft); animation: dtime var(--left, 8s) linear var(--wait, 0s) both; }
+.urgent .dtime b { background: #f29a0c; }
+.daim .dtime b { background: var(--accent); }
+/* to the right of this mark, you were quick */
+.dtime u { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--ink); opacity: .55; }
+@keyframes dtime { from { transform: scaleX(var(--from, 1)); } to { transform: scaleX(0); } }
+.dagain { flex: 1 0 100%; display: flex; gap: 10px; align-items: center; margin: 0; padding: 8px 14px; border-radius: var(--r2); background: var(--tint); font-size: 15px; font-weight: 700; }
+.dagain .ic { flex: none; width: 22px; height: 22px; color: var(--no); }
+
+/* ---------- after a turn ---------- */
+.dtop > .cfb { flex: 1 0 100%; margin: 0; }
+.dwhy { flex: 1 0 100%; display: grid; gap: 8px; padding: 2px 4px; }
+.dwhy p { margin: 0; font-size: 16px; line-height: 1.45; }
+.dtop > .nav { flex: 1 0 100%; margin: 0; }
+.dnext { flex: 1 0 100%; display: flex; gap: 8px; align-items: center; margin: 0; font-size: 17px; font-weight: 800; }
+.dnext .ic { width: 20px; height: 20px; color: var(--accent); }
+.dnext.me { color: var(--no); } .dnext.me .ic { color: var(--no); }
+.daim { flex: 1 0 100%; display: grid; gap: 10px; }
+.daim > p { margin: 0; font-size: 19px; font-weight: 700; }
+.daim > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.daim button { position: relative; display: grid; justify-items: center; gap: 4px; min-height: 64px; padding: 8px 10px; }
+.daim button > span { display: inline-flex; gap: 6px; align-items: center; min-height: 18px; }
+.daim button > span > .ic { width: 20px; height: 20px; color: #b87f00; }
+.daim .who { font-size: 16px; max-width: 100%; }
+.daim .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.daim kbd { position: absolute; top: 6px; right: 6px; }
+.drillq.shut .ask, .drillq.shut .bubble, .drillq.shut .tell { opacity: .85; }
+.hearts { display: inline-flex; gap: 3px; vertical-align: middle; }
+.hearts s { display: grid; color: var(--line); text-decoration: none; }
+.hearts .ic { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; }
+.hearts .on { color: #e8384f; }
+
+/* on a phone the table or chart comes first, so the question is above it too */
+.askfirst { display: none; margin: 0 0 12px; font-size: 18px; font-weight: 800; line-height: 1.35; }
+@container main (max-width: 780px) { .askfirst { display: block; } }
+
+/* ---------- watching, ranks and lessons ---------- */
+.dask { display: grid; gap: 4px; max-width: 60ch; margin: 0 auto; padding: 12px 18px; border-radius: var(--r2); background: var(--tint); text-align: center; }
+.dask p { margin: 0; font-weight: 700; } .dask b { font-size: 20px; font-weight: 900; }
+.stripes { flex: none; display: block; width: 58px; height: 58px; } .stripes svg { display: block; width: 100%; height: 100%; }
+.drec { display: flex; gap: 14px; align-items: center; margin: 0; padding: 10px 16px; border-radius: var(--r2); background: var(--tint); text-align: left; }
+.drec > :last-child { display: block; font-size: 15px; font-weight: 600; line-height: 1.4; } .drec b { display: block; font-size: 18px; font-weight: 900; }
+.drank .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .drank h2 { margin: 0; }
+.drank .meter { display: block; margin: 10px 0; }
+.dlearn { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.dlearn li { display: grid; gap: 6px; padding: 14px 18px; border-radius: 16px; background: var(--tint); }
+.dlearn p { margin: 0; } .dlearn .dq { font-weight: 800; }
+.dboard li { grid-template-columns: auto minmax(0, 1fr) auto; } .dboard li > span { grid-column: auto; text-align: right; }
+#sargewatch .dboard { width: 100%; max-width: 480px; }
+@media not (pointer: fine) { .daim kbd { display: none; } }
+@media (max-width: 560px) {
+  #rollspot.drillspot { min-height: clamp(190px, 29vh, 250px); }
+  .roll.drill { height: clamp(190px, 29vh, 250px); }
+  .drill .fhud .rclock { font-size: 22px; }
+  .drill .fnews { top: 6px; max-width: calc(100% - 172px); padding: 4px 10px 5px; line-height: 1.15; }
+  .drillspot ~ * .clashq { scroll-margin-top: calc(clamp(190px, 29vh, 250px) + 16px); }
+  .daim > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dwho, .drillq.urgent .dwho { font-size: 19px; } .drillq.urgent .dwho { font-size: 21px; } .dtop { column-gap: 8px; } .dtop > .tell { font-size: 14px; }
+}

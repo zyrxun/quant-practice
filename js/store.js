@@ -4,11 +4,13 @@
 window.Store = (function () {
   "use strict";
   const KEY = "daily-practice:v1";
-  let docs = {}, col = null, ready = false, onChange = () => {}, onStatus = () => {};
+  let docs = {}, plain = false, col = null, ready = false, onChange = () => {}, onStatus = () => {};
   const writing = {}, again = {};
   try { docs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { docs = {}; }
 
-  const copy = x => JSON.parse(JSON.stringify(x));
+  const copy = x => JSON.parse(JSON.stringify(x)), views = new WeakMap();
+  /* for pages that only read: one copy, kept until the document changes, so drawing a page doesn't copy it a hundred times. Never change what this gives you. */
+  const look = id => { const d = docs[id]; if (!d || plain) return {}; if (!views.has(d)) views.set(d, copy(d)); return views.get(d); };
   const keepLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(docs)); } catch (e) { /* private window */ } };
 
   async function push(id) {
@@ -55,9 +57,11 @@ window.Store = (function () {
   }
 
   return {
-    connect,
-    get: id => (docs[id] ? copy(docs[id]) : {}),
-    set(id, body) { body.ts = Date.now(); docs[id] = copy(body); keepLocal(); push(id); },
+    connect, look,
+    get: id => (docs[id] && !plain ? copy(docs[id]) : {}),
+    set(id, body) { if (plain) return; body.ts = Date.now(); docs[id] = copy(body); keepLocal(); push(id); },
+    /* run f as if nothing was saved, so that a challenge is the same for everyone */
+    fair(f) { plain = true; try { return f(); } finally { plain = false; } },
     all: () => copy(docs),
     /* takes in another copy's documents. The newer one of each wins. */
     take(l) { let n = 0; Object.entries(l).forEach(([id, d]) => { if (!/^[\w-]{1,60}$/.test(id) || !d || typeof d !== "object") return; if (!docs[id] || (d.ts || 0) > (docs[id].ts || 0)) { docs[id] = copy(d); push(id); n++; } }); keepLocal(); return n; },
@@ -71,7 +75,7 @@ window.Store = (function () {
 window.Seen = (function () {
   "use strict";
   const key = t => { let h = 7; const s = String(t); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
-  const all = () => Store.get("seen").q || {};
+  const all = () => Store.look("seen").q || {};
   /* oldest first. Questions never seen stay at the front, in the order given */
   const order = (list, text) => { const q = all(); return list.map((x, i) => [x, q[key(text(x))] || 0, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]); };
   function mark(keys) { const S = Store.get("seen"), q = S.q || {}, n = (S.n || 0) + 1; keys.forEach(k => { q[k] = n; }); if (keys.length) Store.set("seen", { n, q }); }

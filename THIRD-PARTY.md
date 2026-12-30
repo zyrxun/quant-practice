@@ -10,3 +10,5 @@
 The Mozilla Public License 2.0 is at <https://www.mozilla.org/MPL/2.0/>, and the Python licence is at <https://docs.python.org/3/license.html>.
 
 The font is Nunito, under the SIL Open Font License (`offline/NUNITO-LICENSE.txt`). The version in Claude loads it from Google Fonts.
+
+The four dealers in `img/cheer.png` were made with Canva's image generator by the author of daily-test-practice.

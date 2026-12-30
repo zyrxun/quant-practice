@@ -1,0 +1,103 @@
+/* Avalanche: the strip with all the rocks, the row under it with your power-up, the full-screen parts, and the lists. */
+
+#rollspot.fallspot { height: auto; min-height: calc(clamp(170px, 31vh, 290px) + 62px); }
+.fallbox { display: grid; gap: 8px; }
+.roll.fall { height: clamp(170px, 31vh, 290px); background: #1a1247; }
+.fhud { position: absolute; inset: 10px 10px auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: start; pointer-events: none; }
+.fhud p { background: rgb(22 28 40 / .78); border-radius: 12px; padding: 5px 12px; line-height: 1.2; display: grid; font-size: 13px; font-weight: 700; }
+.fhud b { font-size: 17px; font-weight: 900; }
+.fplace { justify-self: start; }
+.fhud .rclock { font-size: 24px; font-weight: 900; }
+.frank { justify-self: end; text-align: right; }
+.frank b { font-size: 20px; }
+.fall.low .frank { background: #c92a2a; }
+.fall.wait .rclock { visibility: hidden; }
+.fall .rbig { -webkit-text-stroke-color: rgb(12 12 30 / .85); }
+.fall .stop { display: none; }
+.fsay { display: none; }
+/* what just happened, like "Priya got slimed" */
+.fnews { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 5px 16px 6px; border-radius: 99px; max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; font-weight: 900; line-height: 1.25; color: #fff; background: rgb(22 28 40 / .86); opacity: 0; transition: opacity .18s; pointer-events: none; }
+.fnews.on { opacity: 1; }
+.fnews.bad { background: #c92a2a; }
+.fnews.good { background: #2c7a3f; }
+.big .fnews { display: none; }
+#fallbar { min-height: 54px; }
+.watch #fallbar { display: none; }
+#rollspot.fallspot.watch { min-height: 0; }
+
+.fbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 54px; padding: 4px 5px 4px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); box-shadow: var(--shadow); }
+.fbar p { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--soft); }
+.fbar.red { background: var(--no-bg); border-color: var(--no); }
+.fbar.red p { color: var(--no); font-size: 15px; }
+.fpips { display: flex; gap: 5px; align-items: center; }
+.fpips i { width: 11px; height: 11px; border-radius: 50%; background: var(--sunk); border: 2px solid var(--line); box-sizing: content-box; }
+.fpips .at { width: 15px; height: 15px; }
+.fpips .on { background: var(--accent); border-color: var(--accent); }
+.fpips .au.on { background: #f3b61f; border-color: #b87f00; }
+.fpow { min-height: 44px; padding: 4px 14px; gap: 8px; --lip: #8a3fc2; background: #a24fe0; border-color: #8a3fc2; color: #fff; font-weight: 900; touch-action: manipulation; }
+.fpow:hover { background: #9340d2; }
+.fpow .ic { width: 22px; height: 22px; }
+.fpow.sh { --lip: #155f96; background: #1f78b8; border-color: #155f96; }
+.fpow.sh:hover { background: #1a6ca8; }
+.fpow.au { --lip: #a87400; background: #ffce45; border-color: #a87400; color: #3a2600; }
+.fpow.au:hover { background: #ffc525; }
+.fpow kbd { background: rgb(255 255 255 / .22); color: inherit; border-color: transparent; }
+.fpow.au kbd { background: rgb(0 0 0 / .1); }
+@media not (pointer: fine) { .fpow kbd { display: none; } }
+@media (prefers-reduced-motion: no-preference) { :root:not(.still) .fpow { animation: fpow .3s cubic-bezier(.2, 1.4, .4, 1); } :root:not(.still) .fpow.now { animation: fnow .36s ease-in-out infinite alternate; } }
+@keyframes fpow { from { transform: scale(.7); } }
+@keyframes fnow { to { transform: scale(1.07); } }
+
+/* ---------- over the whole page ---------- */
+.roll.fall.big { position: fixed; inset: 0; z-index: 90; height: auto; border-radius: 0; box-shadow: none; }
+.big .fhud, .big .rbig { display: none; }
+.big .fsay { position: absolute; inset: max(9vh, 40px) 16px auto; display: grid; gap: 12px; justify-items: center; text-align: center; pointer-events: none; }
+.big .fsay h2 { font-size: clamp(38px, 8vw, 88px); font-weight: 900; line-height: 1; max-width: 16ch; text-wrap: balance; -webkit-text-stroke: 12px rgb(20 12 40 / .92); paint-order: stroke fill; }
+.big .fsay p { font-size: clamp(16px, 2.2vw, 22px); font-weight: 800; padding: 8px 20px; border-radius: 18px; background: rgb(20 12 40 / .82); max-width: 34ch; text-wrap: balance; }
+.big .stop { display: block; position: absolute; right: 16px; top: 16px; }
+.big .stop button { background: rgb(22 10 24 / .72); border-color: rgb(255 255 255 / .5); box-shadow: none; color: #fff; }
+@media (prefers-reduced-motion: no-preference) { :root:not(.still) .big .fsay > * { animation: swords .42s cubic-bezier(.2, 1.4, .4, 1) both; } :root:not(.still) .big .fsay p { animation-delay: .14s; } }
+body.plunging { overflow: hidden; }
+.plunging .shell, .plunging .site { visibility: hidden; }
+:root:has(> .plunging) { background: #1a1247; scrollbar-gutter: auto; }
+
+/* ---------- the words round it ---------- */
+.frules { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; text-align: left; }
+.frules li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.frules .ic { width: 24px; height: 24px; color: var(--accent); }
+.fallready .frules { max-width: 46ch; margin-inline: auto; }
+.fway { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.fway li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; align-items: center; padding: 9px 14px; border-radius: 12px; background: var(--tint); }
+.fway .ic { width: 28px; height: 28px; color: var(--accent); }
+.fway span { display: grid; grid-template-columns: minmax(130px, auto) minmax(0, 1fr); gap: 0 14px; align-items: baseline; }
+.fway b { font-weight: 900; font-size: 16px; }
+.fway small { font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--soft); }
+.fallboard li { grid-template-columns: auto minmax(0, 1fr) auto; text-align: left; }
+.fallboard li > span { font-size: 14px; font-weight: 700; color: var(--soft); text-align: right; }
+.fallboard li.still > i { background: var(--ok-bg); }
+.fawards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 12px; }
+.fawards li { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 10px 14px; border-radius: 18px; background: var(--tint); text-align: center; }
+.fawards li.me { box-shadow: inset 0 0 0 3px var(--accent); }
+.fawards .gag { width: 100px; height: 100px; margin: -6px 0 -2px; }
+.fawards b { font-size: 16px; font-weight: 900; line-height: 1.2; }
+.fawards span { font-size: 15px; font-weight: 800; color: var(--accent); overflow-wrap: anywhere; }
+.fawards small { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--soft); }
+@media (max-width: 560px) {
+  #rollspot.fallspot { min-height: calc(clamp(160px, 27vh, 240px) + 62px); }
+  .roll.fall { height: clamp(160px, 27vh, 240px); }
+  .fhud { inset: 7px 6px auto; gap: 5px; }
+  .fhud p { padding: 3px 9px; }
+  .fhud b { font-size: 15px; } .fhud .rclock { font-size: 20px; } .frank b { font-size: 17px; }
+  .fbar { gap: 8px; padding-left: 10px; }
+  .fpips { gap: 3px; } .fpips i { width: 7px; height: 7px; } .fpips .at { width: 10px; height: 10px; }
+  .fpow { padding: 4px 10px; font-size: 15px; }
+  .fbar p { font-size: 13px; }
+  .fnews { font-size: 15px; padding: 4px 12px 5px; bottom: 5px; }
+  .fawards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .fawards > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .fmore { display: none; }
+  .fallboard li { grid-template-columns: auto minmax(0, 1fr); }
+  .fallboard li > span { grid-column: 2; text-align: left; }
+  .fway span { grid-template-columns: minmax(0, 1fr); }
+}
+.fallspot ~ * .clashq { scroll-margin-top: calc(clamp(170px, 31vh, 290px) + 84px); }
+@media (max-height: 520px) { .big .fsay { inset-block-start: 14px; gap: 6px; } .big .fsay h2 { font-size: 34px; } }

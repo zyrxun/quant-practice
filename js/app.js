@@ -9,7 +9,7 @@
   const read = () => { const h = decodeURIComponent(location.hash.slice(1)); return OLD[h] !== undefined ? OLD[h] : h; };
   function page() {
     if (route === "session") return R.Session();
-    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "practice") return Practice.All(); if (route === "mat" && MATQ.length) return Mat.Page(); if (route === "road") return Coach.Road(); if (/^u-/.test(route)) return Coach.Topic(route.slice(2)); if (route === "games") return Scores.Page(); if (route === "apply") return Coach.Apply(); if (route === "library") return Coach.Library(); if (route === "superday") return Superday.Page(); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "tower") return Tower.Page(); if (route === "sources") return P.Sources(); if (RESULTS.includes(route)) return P.Results(route);
+    if (route === "home") return P.Home(); if (route === "daily") return P.Daily(); if (route === "practice") return Practice.All(); if (route === "mat" && MATQ.length) return Mat.Page(); if (route === "road") return Coach.Road(); if (/^u-/.test(route)) return Coach.Topic(route.slice(2)); if (route === "games") return Scores.Page(); if (route === "apply") return Coach.Apply(); if (route === "library") return Coach.Library(); if (route === "superday") return Superday.Page(); if (route === "challenge") return Duel.All(); if (/^d-/.test(route)) return Duel.One(route.slice(2)); if (route === "dress") return Dress.Page(); if (Stories.mine(route)) return Stories.Page(route); if (/^p-/.test(route)) return Practice.Page(route.slice(2)); if (route === "tower") return Tower.Page(); if (route === "sources") return P.Sources(); if (RESULTS.includes(route)) return P.Results(route);
     if (route === "tests" || /^k-/.test(route)) return P.Tests(); if (route === "firms") return P.FirmList(); if (/^firm-/.test(route)) return P.Firm(route.slice(5));
     if (Learn.mine(route)) return Learn.Page(route); if (/^prep(-|$)/.test(route)) return Prep.Page(route); if (route === "review") return P.Review(); if (route === "video") return H.Page(); if (/^v-\d+$/.test(route)) return H.Result(+route.slice(2));
     if (route.startsWith("t-")) return P.Test(route.slice(2)); if (route.startsWith("a-")) return P.Attempt(route.slice(2));
@@ -19,7 +19,7 @@
     if (route === "session" && !R.run) { route = "home"; history.replaceState(null, "", "#home"); }
     R.view = route === "session" ? "session" : "page";
     const was = document.activeElement, back = was && was.matches && was.matches("main button:focus-visible") ? [was.dataset.act, was.dataset.v] : null, scrolls = top ? [] : [...main.querySelectorAll(".scroll")].map(s => [s.scrollLeft, s.scrollTop]);
-    const live = route === "video" && H.inside(), test = route === "session" || live; main.className = `${test ? "session" : ""} ${top ? "enter" : ""}`; document.body.classList.toggle("focus", test); main.innerHTML = page(); menu(top);
+    const live = route === "video" && H.inside(), test = route === "session" || live; main.className = `${test ? "session" : ""} ${top ? "enter" : ""}`; document.body.classList.toggle("focus", test); main.innerHTML = page(); Clash.place(); menu(top);
     [...main.querySelectorAll(".scroll")].forEach((s, i) => { if (scrolls[i]) [s.scrollLeft, s.scrollTop] = scrolls[i]; });
     if (route === "session") { R.after(); R.keep(); } else P.charts(); if (route === "video" || /^[va]-/.test(route)) H.after();
     if (top) { scrollTo(0, 0); const n = main.querySelector(".score[data-n]"); if (n) UI.countUp(n); if (main.querySelector("[data-party]")) Pebble.party(); }
@@ -36,7 +36,9 @@
     if (to === "tests") P.seen.track = ""; if (to !== "tower") Tower.reset();
     if (to.startsWith("k-")) Object.assign(P.seen, { track: to.slice(2), find: "" }); if (P.seen.track && !TRACKS.some(t => t.id === P.seen.track)) P.seen.track = "";
     if (to.startsWith("a-") && to !== route) P.setOnly("");
-    route = to; show(1);
+    /* a challenge link that came in */
+    if (/^c-/.test(to)) { const k = Duel.take(to.slice(2)); to = k ? "d-" + k : "d-none"; history.replaceState(null, "", "#" + to); }
+    if (Stories.mine(route) && to !== route) Stories.left(); route = to; show(1);
   }
   R.show = show; H.show = top => { if (route === "video" || /^v-/.test(route)) show(top); };
   /* a mark came back: redraw only if it's on screen and he isn't recording or typing */
@@ -48,7 +50,7 @@
   addEventListener("hashchange", () => { const to = read(); if (to !== route) open(to); });
   addEventListener("popstate", () => { const to = read(); if (to !== route) open(to); });
 
-  Practice.show = show; Tower.show = show; Prep.go = to => R.go(to); Prep.show = show; Prep.start = (a, v) => act[a](v);
+  Duel.show = show; Race.show = show; Stories.show = show; Dress.show = show; Practice.show = show; Tower.show = show; Prep.go = to => R.go(to); Prep.show = show; Prep.start = (a, v) => act[a](v);
 
   /* ---------- clicks ---------- */
   const opts = () => Object.fromEntries([...main.querySelectorAll("[data-opt]")].map(s => [s.dataset.opt, s.value]));
@@ -62,18 +64,18 @@
     chart(v) { P.seen.chart = v; show(); }, kind(v) { P.seen.kind = v; show(); }, allruns() { P.seen.all = 1; show(); }, problem: v => R.start("b-code", "practice", { id: v, fresh: 1 }), stepfrom(v) { const [up, id] = v.split(":"); R.start("b-code", "practice", { id, trail: [up], fresh: 1 }); }, unflag(v) { Steps.flag(v, false); show(); }, flagit(v) { Steps.flag(v); show(); },
     resume: v => R.resume(v), discard: v => R.discard(v), only(v) { P.setOnly(v); show(); }, clearfind() { P.seen.find = ""; location.hash === "#tests" ? open("tests") : (location.hash = "tests"); },
     talkone: v => R.start("b-talk", "practice", { fresh: 1, only: v }), learnt(v) { Learn.tick(v); show(); }, todayview(v) { P.seen.today = v; show(); },
-    hear: () => Ears.again(), dictate: v => Ears.dictate(v), menu: () => Side.toggle(), fold: v => Side.fold(v), help: () => $("help").showModal(), closehelp: () => $("help").close()
+    talkredo: v => P.talkredo(v), hear: () => Ears.again(), dictate: v => Ears.dictate(v), menu: () => Side.toggle(), fold: v => Side.fold(v), help: () => $("help").showModal(), closehelp: () => $("help").close()
   });
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
-    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|unit|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Tower.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
+    if (b) { if (b.disabled) return; e.preventDefault(); if (/^[lx]-/.test(route) && /^(start|unit|only-topic|speed|hire|talkone)$/.test(b.dataset.act)) Learn.tick(route.startsWith("l-") ? route.slice(2) : route, true); const f = act[b.dataset.act] || R.act[b.dataset.act] || H.act[b.dataset.act] || Prep.act[b.dataset.act] || Practice.act[b.dataset.act] || Stories.act[b.dataset.act] || Tower.act[b.dataset.act] || Dress.act[b.dataset.act] || Duel.act[b.dataset.act] || Race.act[b.dataset.act] || Clash.act[b.dataset.act] || Fall.act[b.dataset.act] || Sarge.act[b.dataset.act]; if (f) f(b.dataset.v); return; }
     const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); const to = a.hash.slice(1); if (location.hash !== a.hash) history.pushState(null, "", a.hash); open(OLD[to] !== undefined ? OLD[to] : to); return; }
     const td = e.target.closest("td[data-ref]"); if (td && route === "session") R.cellClick(td, e.shiftKey);
     if (e.target === $("help") || e.target.id === "peek") e.target.close();
   });
   document.addEventListener("input", e => {
     const t = e.target; if (route === "session" && R.input(t)) return; if ((route === "video" || /^v-/.test(route)) && H.input(t)) return;
-    if (Prep.input(t) || Practice.input(t)) return;
+    if (Prep.input(t) || Stories.input(t) || Practice.input(t) || Duel.input(t)) return;
     if (t.id === "find") { P.seen.find = t.value; $("found").innerHTML = P.found(); }
     if (t.id === "which") { P.seen.chart = t.value; show(); }
   });
@@ -94,7 +96,7 @@
       if (k === "Enter") { if (/^(BUTTON|A|SUMMARY)$/.test(t.tagName) && !/^(pick|slot|best|worst)$/.test(t.dataset.act || "")) return; return click(".nav .go") || click(".go"); }
       if (!set) return; const q = pt.qs[pt.i], low = k.toLowerCase();
       if (/^[1-9]$/.test(k)) { const b = main.querySelectorAll('.q [data-act="pick"]')[+k - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
-      if (low === "f") click('[data-act="flag"], .flagb'); else if (low === "s") click('[data-act="skip"]'); else if (low === "h") click('[data-act="hint"]');
+      if (low === "f") click('[data-act="flag"], .flagb'); else if (low === "s") click('[data-act="skip"]'); else if (low === "m") click('[data-act="clashsnd"]'); else if (low === "h") click('[data-act="hint"]');
       else if (k === "ArrowLeft" && t.type !== "range") R.jump(pt.i - 1); else if (k === "ArrowRight" && t.type !== "range" && (R.run.mode !== "real" || pt.back)) R.jump(pt.i + 1);
       return void q;
     }

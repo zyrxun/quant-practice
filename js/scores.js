@@ -25,11 +25,18 @@ window.Scores = (function () {
     return `<li class="card gcard"><div class="top"><div><h3>${esc(n)}</h3><p>${esc(s)}</p></div><button class="${l.length ? "" : "go"}" data-act="start" data-v="${mode}:${id}" aria-label="Play ${esc(n)}">${Runner.parked[`${mode}:${id}`] ? "Carry on" : "Play"}</button></div>
       ${l.length ? `<dl class="gstats"><div><dt>Best</dt><dd>${show(id, best)}</dd></div><div><dt>Last</dt><dd>${show(id, v[v.length - 1])}</dd></div><div><dt>Played</dt><dd>${l.length}</dd></div></dl>${v.length > 1 ? `<p class="gtrend">${UI.spark(v.slice(-12).map(x => Math.max(0, x)), Math.max(best, 1))}<b class="${c && c.d > 0 ? "good" : ""}">${c ? c.w : ""}</b></p>` : `<p class="tell">Play once more to see if you're improving.</p>`}<p><a href="#t-${id}">Rules and every score</a></p>` : `<p><a href="#t-${id}">Rules</a></p>`}</li>`;
   }
+  /* the two games against computer players. The number that counts is the place you came */
+  const RIVALS = [["sarge", "Drill Sergeant", "Answer before the drill reaches you. A slow or wrong one costs a heart, and the last one left wins."], ["fall", "Avalanche", "Race down five places against seven others. Right answers move you on, and the ones at the back are out."]];
+  function rival([id, n, s]) {
+    const l = Store.get("places")[id] || [], x = l[l.length - 1], wins = l.filter(y => y.p === 1).length;
+    return `<li class="card gcard"><div class="top"><div><h3>${n}</h3><p>${s}</p></div><button class="${l.length ? "" : "go"}" data-act="rival" data-v="${id}" aria-label="Play ${n}">Play</button></div>${l.length ? `<dl class="gstats"><div><dt>Best</dt><dd>${Fall.th(Math.min(...l.map(y => y.p)))}</dd></div><div><dt>Last</dt><dd>${Fall.th(x.p)}</dd></div><div><dt>Wins</dt><dd>${wins} of ${l.length}</dd></div></dl><p class="tell">Last time: ${x.r} right, ${x.w} wrong.</p>` : ""}<p><button class="quiet" data-act="playwith" data-v="${id}">Choose the topic and level</button></p></li>`;
+  }
   const total = () => { const p = ALL.map(g => plays(g[0]).length), c = ALL.map(g => change(g[0])).filter(Boolean); return { plays: p.reduce((a, b) => a + b, 0), tried: p.filter(Boolean).length, up: c.filter(x => x.d > 0).length, of: c.length }; };
   function Page() {
     const t = total();
     return `${Pages.crumbs([["Games"]])}<header class="page"><h1>Games</h1><p class="lead">Just play. Every score is kept, and all that matters is that yours goes up.</p></header>
       ${t.plays ? `<section class="card pathtop"><div class="top"><h2>${t.of ? `Improving at ${t.up} of ${t.of}` : `${t.plays} game${t.plays === 1 ? "" : "s"} played`}</h2><b class="pct">${icon("star")}</b></div><p class="tell">${t.of ? `${t.plays} games played. It compares your latest scores with your first ones.` : "Play the same one twice to see if you're improving."}</p></section>` : ""}
+      <section class="stagep"><div class="top"><h2>Beat the others</h2></div><ul class="glist">${RIVALS.map(rival).join("")}<li class="card gcard"><div class="top"><div><h3>Challenge a friend</h3><p>You both get the same questions. The link you send carries your score.</p></div><button data-act="playwith" data-v="link" aria-label="Challenge a friend">Set up</button></div></li></ul></section>
       ${SETS.map(([h, , l]) => `<section class="stagep"><div class="top"><h2>${h}</h2></div><ul class="glist">${l.map(card).join("")}</ul></section>`).join("")}`;
   }
   return { Page, before, total, of, plays, show, change, num };

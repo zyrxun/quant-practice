@@ -58,14 +58,14 @@ window.Practice = (function () {
   const topic = (id, group, k, ic, name, s, subs, more) => Object.assign({ id, group, k, ic, name, s, subs: subs.map(x => (CAP[`${id}.${x.id}`] ? Object.assign(x, { max: CAP[`${id}.${x.id}`] }) : x)).filter(x => x.part || x.max !== 0 || !x.stat || x.make && !(x.max === 0 && !fresh(x.stat, x.on.map(o => o.split(":")[1])).length)), counts: [5, 10, 15, 20, 30], n: 10, calc: true, tests: [], word: "question" }, more);
   const LIST = (window.TOPICS || (() => []))({ sum, seq, chance, puzzle, num, read, watson, make, test, sqlOf, excel, work, code, talk, game, sub, ex, step, topic, mine, typed, gather, hardSeq, W, kit }).filter(t => t.subs.length);
   /* everything at once: each part is a whole topic */
-  const MIX = { id: "mix", group: "", k: "games", ic: "mixed", name: "A mix of topics", s: "Pick the topics, and get a bit of each.", counts: [10, 15, 20, 30, 40], n: 15, calc: true, tests: [], word: "question", subs: LIST.filter(t => t.subs.some(x => !x.part)).map(t => { const S = t.subs.filter(x => !x.part); return { id: t.id, n: t.name, s: t.s, on: S.flatMap(x => x.on), pace: S.reduce((a, x) => a + x.pace, 0) / S.length, make: (r, n) => build({ subs: S }, share(S, n, r), r) }; }) };
+  const MIX = { id: "mix", group: "", k: "games", ic: "mixed", name: "A mix of topics", s: "Pick the topics, and get a bit of each.", counts: [10, 15, 20, 30, 40], n: 15, calc: true, tests: [], word: "question", subs: LIST.filter(t => t.subs.some(x => !x.part)).map(t => { const S = t.subs.filter(x => !x.part); return { id: t.id, n: t.name, s: t.s, on: S.flatMap(x => x.on), pace: S.reduce((a, x) => a + x.pace, 0) / S.length, make: (r, n) => { const l = r.rng.fair ? S.filter(x => !x.hand) : S; return build({ subs: l }, share(l, n, r), r); } }; }) };
   const get = id => (id === "mix" ? MIX : LIST.find(t => t.id === id)), OF = {}; LIST.forEach(t => t.subs.forEach(x => x.on.forEach(o => { OF[o] = OF[o] || x; })));
   /* for the weak-spots set: more of one kind */
   const has = (b, t) => !!OF[`${b}:${t}`] && !OF[`${b}:${t}`].part, more = (b, t, n) => (has(b, t) ? put(OF[`${b}:${t}`], kit(Math.random), n) : []);
 
   /* ---------- making a set ---------- */
   const put = (x, r, n) => x.make(r, n).map(q => Object.assign({}, q, { stat: q.stat || x.stat, pace: q.pace || x.pace }));
-  function rate(x) { const T = Store.get("stats").types || {}; let ok = 0, of = 0; x.on.forEach(o => { const t = T[o]; if (t) { ok += t.last.reduce((a, b) => a + b, 0); of += t.last.length; } }); return of ? { ok, of, pct: Math.round(ok / of * 100) } : null; }
+  function rate(x) { const T = Store.look("stats").types || {}; let ok = 0, of = 0; x.on.forEach(o => { const t = T[o]; if (t) { ok += t.last.reduce((a, b) => a + b, 0); of += t.last.length; } }); return of ? { ok, of, pct: Math.round(ok / of * 100) } : null; }
   /* spread n over the chosen parts evenly. Leftovers, or all of them when there are more parts than questions, go to the weaker ones first */
   function share(subs, n, r) {
     const q = {}, w = x => { const a = rate(x); return a ? 1 + 3 * (1 - a.ok / a.of) : 1.8; }, base = Math.floor(n / subs.length); subs.forEach(x => { q[x.id] = base; }); r.weighted(subs, n - base * subs.length, w).forEach(x => { q[x.id]++; });
@@ -86,8 +86,8 @@ window.Practice = (function () {
     if (T.subs.some(x => !x.part && q[x.id])) l.push({ kind: "set", name: T.name, stat: stats.length === 1 ? stats[0] : "", calc: T.calc, back: true, skip: true, make: rng => { const qs = build(T, q, kit(rng)); return { qs, secs: qs.reduce((a, x) => a + (x.pace || 60), 0) }; } });
     (o.steps || []).forEach(([kind, v, name]) => l.push(kind === "code" ? { kind, name, id: v, secs: 900 } : kind === "talk" ? { kind, name, only: v } : { kind: "game", name, game: v })); return l;
   }
-  function plan(T, S) {
-    const r = kit(Math.random), subs = T.subs.filter(x => S.subs.includes(x.id)), q = share(subs, S.n, r), solved = Store.get("code").solved || {}, steps = [];
+  function plan(T, S, dice) {
+    const r = kit(dice || Math.random), subs = T.subs.filter(x => S.subs.includes(x.id)), q = share(subs, S.n, r), solved = Store.get("code").solved || {}, steps = [];
     subs.filter(x => x.part).forEach(x => { const l = x.part === "code" ? r.shuffle(x.v).sort((a, b) => !!solved[a] - !!solved[b]) : null; for (let i = 0; i < q[x.id]; i++) steps.push([x.part, l ? l[i] : x.v, l ? Runner.problem(l[i]).title : x.n]); });
     const mixed = r.shuffle(steps); return { subs: S.all ? null : S.subs, n: S.n, real: S.real ? 1 : 0, share: q, steps: mixed, fresh: 1 };
   }
@@ -150,5 +150,5 @@ window.Practice = (function () {
     if (t.id !== "pcount") return false; const id = t.dataset.topic, T = get(id), S = state(id), n = parseInt(t.value.replace(/\D/g, ""), 10); S.n = n ? Math.min(60, n) : T.n; save(id, S);
     document.querySelectorAll('[data-act="pcount"]').forEach(b => { const on = +b.dataset.v.split(":")[1] === S.n; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); document.getElementById("psay").textContent = say(T, S); document.getElementById("pgo").innerHTML = go(T, S); return true;
   }
-  return Object.assign(P, { LIST, MIX, get, All, Page, act, input, testOf, parts, has, more, rate, again, build, share, put });
+  return Object.assign(P, { LIST, MIX, get, All, Page, act, input, testOf, parts, has, more, rate, again, plan, secs, build, share, put });
 })();

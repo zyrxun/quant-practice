@@ -1,0 +1,109 @@
+/* Rock clash: choosing the game, the mountain above the questions, the answer pad for phones, and the full-screen ending. */
+
+/* which game, on the challenge page */
+.games { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@container main (min-width: 574px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.games button { justify-content: flex-start; align-items: flex-start; text-align: left; gap: 12px; padding: 14px; }
+.games button > span { display: grid; gap: 2px; min-width: 0; }
+.games b { font-size: 17px; font-weight: 900; }
+.games small { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--soft); }
+.games .badge { flex: none; }
+.games .on { --lip: color-mix(in srgb, var(--accent) 45%, var(--card)); background: var(--tint); border-color: var(--lip); }
+.games .on b { color: var(--accent); }
+
+/* ---------- the strip above the questions ---------- */
+#rollspot { min-height: clamp(150px, 27vh, 250px); position: sticky; top: 6px; z-index: 4; }
+/* on a phone only the picture stays at the top, because the title would cover it */
+main.session:has(> #rollspot) > .bar { position: static; }
+.roll { position: relative; height: clamp(150px, 27vh, 250px); border-radius: var(--r); overflow: hidden; background: #ffc46b; box-shadow: var(--shadow); color: #fff; }
+.roll canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rhud { position: absolute; inset: 14px 10px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: end; pointer-events: none; }
+.rhud p { background: rgb(22 28 40 / .78); border-radius: 12px; padding: 5px 12px; line-height: 1.2; }
+.rside { justify-self: start; max-width: 100%; display: grid; border-left: 5px solid #5cc4f4; font-size: 14px; }
+.rside.foe { justify-self: end; border-left: 0; border-right: 5px solid #ffab5c; text-align: right; }
+.rside > b { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rside span { white-space: nowrap; }
+.rside i { font-style: normal; font-size: 24px; font-weight: 900; }
+.rhud .rclock { font-size: 26px; font-weight: 900; align-self: start; }
+.roll.end .rclock, .roll.wait .rclock { visibility: hidden; }
+.rbig { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 6%; font-size: clamp(64px, 13vh, 110px); font-weight: 900; line-height: 1; -webkit-text-stroke: 10px rgb(22 28 40 / .8); paint-order: stroke fill; pointer-events: none; }
+.roll.end .rbig { place-items: start center; padding-top: 14px; font-size: clamp(52px, 9.500vh, 84px); transform-origin: 50% 0; }
+main.session.enter > #rollspot { animation: none; }
+main.session:has(> .solo) > #rollspot { max-width: 760px; width: 100%; margin-inline: auto; }
+@media (max-width: 560px) { #rollspot, .roll { min-height: 0; height: clamp(140px, 24vh, 200px); } .rhud { inset: 12px 6px 6px; gap: 5px; } .rhud p { padding: 4px 9px; } .rside, .rside > b { font-size: 13px; } .rside i { font-size: 21px; } .rclock { font-size: 21px; } }
+
+/* the question under it */
+.clashbar { align-items: center; }
+.clashq { transition: border-color .15s; }
+.clashq.yes { border-color: var(--done); }
+.clashq.nope { border-color: var(--no); }
+.ctop { min-height: 50px; display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; justify-content: space-between; }
+.ctop .quiet { margin-right: -10px; }
+.ctop .chold { flex: 1 0 100%; }
+.cfb { flex: 1; display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: var(--r2); font-size: 17px; }
+.cfb > span { flex: 1; min-width: 0; }
+.cfb > b { white-space: nowrap; }
+.cfb .ic { flex: none; width: 22px; height: 22px; }
+.cfb.ok { background: var(--ok-bg); color: var(--ok); }
+.cfb.no { background: var(--no-bg); color: var(--no); }
+.chold { display: block; height: 6px; border-radius: 9px; background: var(--sunk); overflow: hidden; }
+.chold b { display: block; height: 100%; background: var(--no); transform-origin: left; animation: chold var(--left, 3s) linear both; }
+@keyframes chold { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.cpad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.cpad button { min-height: 48px; padding: 4px; font-size: 21px; font-weight: 900; touch-action: manipulation; }
+.clashready { min-height: 200px; align-content: center; }
+.clashready p { text-wrap: balance; }
+
+.clashq:has(.cpad) .numbox { display: block; }
+.clashq:has(.cpad) .numbox button { display: none; }
+.clashboard li { grid-template-columns: auto minmax(0, 1fr) auto; }
+.clashboard em { grid-column: 2 / -1; text-align: left; }
+
+/* the speed is written in the colour of the fire */
+.rside i { transition: color .3s; }
+.rside[data-hot="1"] i { color: #ffb04a; }
+.rside[data-hot="2"] i { color: #ffe049; }
+.rside[data-hot="3"] i { color: #63d2ff; }
+.rside[data-hot="4"] i { color: #e6dcff; text-shadow: 0 0 10px #b07cff; }
+
+/* when the rocks are still pictures: why, and a button to make them move */
+.moves { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin-block: 12px; padding: 12px 14px; border-radius: var(--r2); background: var(--tint); text-align: left; }
+.moves p { flex: 1 1 200px; margin: 0; font-size: 15px; font-weight: 700; }
+.moves.slim { max-width: 760px; width: 100%; margin: 0 auto; padding: 0; background: none; justify-content: center; }
+
+/* sound */
+.snd .ic { width: 22px; height: 22px; }
+.bots { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.bots button { display: grid; justify-items: start; justify-content: start; align-content: start; gap: 2px; padding: 12px 16px; text-align: left; }
+.bots b { font-size: 17px; font-weight: 900; }
+.bots small { font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--soft); }
+
+/* ---------- the ending ---------- */
+.smashing { overflow: hidden; background: #3b1235; }
+/* the scores are already on the page behind it, so they stay out of sight until it's over */
+.smashing .site, .smashing .shell { visibility: hidden; }
+:root:has(> .smashing) { background: #3b1235; scrollbar-gutter: auto; }
+.smash { position: fixed; inset: 0; z-index: 90; background: #3b1235; color: #fff; overflow: hidden; }
+.smash canvas { position: absolute; inset: 0; display: block; }
+.smash .stop { position: absolute; right: 16px; top: 16px; z-index: 1; display: flex; gap: 8px; }
+.smash .stop button { background: rgb(22 10 24 / .6); border-color: rgb(255 255 255 / .5); box-shadow: none; color: #fff; }
+.skm { position: absolute; bottom: max(26px, 5vh); left: 5vw; display: grid; gap: 2px; padding: 10px 20px; border-radius: 18px; background: rgb(22 10 24 / .72); border-left: 6px solid #5cc4f4; font-size: 17px; line-height: 1.15; max-width: 42vw; }
+.skm.foe { left: auto; right: 5vw; border-left: 0; border-right: 6px solid #ffab5c; text-align: right; }
+.smash .skm { opacity: 0; transition: opacity .25s; }
+.smash.met .skm { opacity: 1; }
+.skm b { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skm i { font-style: normal; font-weight: 900; font-size: clamp(34px, 6vw, 60px); }
+.swords { position: absolute; inset: max(6vh, 26px) 16px auto; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.swords h2 { font-size: clamp(32px, 6.4vw, 66px); font-weight: 900; line-height: 1.05; max-width: 16ch; text-wrap: balance; -webkit-text-stroke: 10px #2b0d26; paint-order: stroke fill; }
+.swords p { font-size: 19px; font-weight: 800; padding: 5px 16px; border-radius: 99px; background: rgb(22 10 24 / .72); }
+.swords .go { margin-top: 4px; }
+@media (prefers-reduced-motion: no-preference) { :root:not(.still) .swords > * { animation: swords .42s cubic-bezier(.2, 1.4, .4, 1) both; } .swords p { animation-delay: .12s !important; } .swords .go { animation-delay: .3s !important; } }
+@keyframes swords { from { transform: scale(.6); opacity: 0; } }
+@media (max-width: 560px) { .snd span { display: none; } .snd { min-width: 46px; justify-content: center; } .skm { padding: 8px 14px; left: 12px; font-size: 15px; } .skm.foe { right: 12px; } .swords { inset-block-start: 70px; } }
+/* a phone on its side: everything smaller, so the rock and the crowd still show */
+@media (max-height: 520px) { .swords { inset-block-start: 12px; gap: 6px; } .swords h2 { font-size: 30px; max-width: none; -webkit-text-stroke-width: 7px; } .swords p { font-size: 15px; padding: 3px 12px; } .skm { bottom: 10px; padding: 5px 12px; font-size: 14px; } .skm i { font-size: 26px; } }
+@media (prefers-reduced-motion: reduce) { .chold b { animation: none; } }
+.still .chold b { animation: none; }
+@media not (pointer: fine) { .smash kbd, .ctop kbd { display: none; } }
+.clashq { scroll-margin-top: calc(clamp(150px, 27vh, 250px) + 18px); }
+@media (max-width: 560px) { .clashq { scroll-margin-top: calc(clamp(140px, 24vh, 200px) + 18px); } }
